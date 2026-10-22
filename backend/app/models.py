@@ -1,0 +1,130 @@
+from sqlalchemy import Table
+
+from app.database import db
+
+print("Models geladen als:", __name__)
+
+user_group = db.Table(
+    "user_group",
+    db.Column("user_id", db.Integer, db.ForeignKey("user.id")),
+    db.Column("group_id", db.Integer, db.ForeignKey("group.id")),
+    extend_existing=True
+)
+
+driver_season = db.Table(
+    "driver_season",
+    db.Column("driver_id", db.Integer, db.ForeignKey("driver.id")),
+    db.Column("season_id", db.Integer, db.ForeignKey("season.id")),
+    db.Column("driver_number", db.String(10), unique=True),
+    extend_existing=True
+)
+
+class Driver(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(80), unique=True)
+    headshot_url = db.Column(db.String(500))
+
+    season_numbers = db.relationship(
+        "DriverNumber", back_populates="driver", cascade="all, delete-orphan"
+    )
+
+    def number_in(self, season_id):
+        for dn in self.season_numbers:
+            if dn.season_id == season_id:
+                return dn.number
+        return None
+
+
+class Season(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    year = db.Column(db.Integer, unique=True)
+    number_of_races = db.Column(db.Integer)
+    number_of_sprints = db.Column(db.Integer)
+    champion_driver = db.Column(db.Integer, db.ForeignKey("driver.id"))
+    champion_team = db.Column(db.Integer, db.ForeignKey("team.id"))
+    finished = db.Column(db.Boolean)
+    standings = db.Column(db.String(500))
+
+    driver_numbers = db.relationship(
+        "DriverNumber", back_populates="season", cascade="all, delete-orphan"
+    )
+
+    @property
+    def next_race(self):
+        return (
+            Race.query
+            .filter(Race.season == self.id, Race.finished.is_(False))
+            .order_by(Race.round)
+            .first()
+        )
+
+
+class DriverNumber(db.Model):
+    __tablename__ = "driver_number"
+
+    driver_id = db.Column(
+        db.Integer, db.ForeignKey("driver.id", ondelete="CASCADE"), primary_key=True
+    )
+    season_id = db.Column(
+        db.Integer, db.ForeignKey("season.id", ondelete="CASCADE"), primary_key=True
+    )
+    number = db.Column(db.String(20), nullable=False, unique=True)
+
+    driver = db.relationship("Driver", back_populates="season_numbers")
+    season = db.relationship("Season", back_populates="driver_numbers")
+
+    __table_args__ = (
+        db.UniqueConstraint("season_id", "number", name="uq_season_number"),
+        db.CheckConstraint("number BETWEEN 1 AND 99", name="ck_number_range"),
+    )
+
+class Group(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(80), unique=True)
+    standings = db.Column(db.String(500))
+    user_standings = db.Column(db.String(500))
+    currentSeason = db.Column(db.Integer, db.ForeignKey("season.id"))
+    currentRace = db.Column(db.Integer, db.ForeignKey("race.id"))
+    password = db.Column(db.String(80))
+    users = db.relationship("User", secondary=user_group, back_populates="groups")
+
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True)
+    password = db.Column(db.String(80))
+    email = db.Column(db.String(80), unique=True)
+    championships = db.Column(db.Integer)
+    groups = db.relationship("Group", secondary=user_group, back_populates="users")
+
+class Team(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(80), unique=True)
+    points = db.Column(db.Integer)
+
+class Track(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(80))
+    country = db.Column(db.String(80))
+    city = db.Column(db.String(80), unique=True)
+
+class Race(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    season = db.Column(db.Integer, db.ForeignKey("season.id"))
+    round = db.Column(db.Integer)
+    track = db.Column(db.Integer, db.ForeignKey("track.id"))
+    result = db.Column(db.String(500))
+    finished = db.Column(db.Boolean)
+
+    is_sprint = db.Column(db.Boolean)
+    deadline_sprint_quali = db.Column(db.DateTime)
+    deadline_sprint = db.Column(db.DateTime)
+    deadline_quali = db.Column(db.DateTime)
+    deadline_race = db.Column(db.DateTime)
+
+class Guess(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    race_id = db.Column(db.Integer, db.ForeignKey("race.id"))
+    group_id = db.Column(db.Integer, db.ForeignKey("group.id"))
+    guess_data = db.Column(db.String(500))
