@@ -1,0 +1,105 @@
+.error-dialog {
+    // Browser-Standardstile zurücksetzen
+    border: none;
+    padding: 0;
+    background: transparent;
+    max-width: min(400px, calc(100vw - 32px));
+    width: 100%;
+  
+    &[open] {
+      animation: pop-in 0.18s ease-out;
+    }
+  
+    &::backdrop {
+      background: rgba(15, 15, 20, 0.45);
+      backdrop-filter: blur(2px);
+      animation: fade-in 0.18s ease-out;
+    }
+  }
+  
+  .content {
+    background: white;
+    border-radius: 16px;
+    padding: 28px 24px 20px;
+    text-align: center;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 16px 40px rgba(0, 0, 0, 0.18);
+    border-top: 4px solid #d7263d;
+  }
+  
+  .icon {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #fdecee;
+    color: #d7263d;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 44px;
+  }
+  
+  h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: #1b1b1f;
+  }
+  
+  p {
+    margin: 0 0 24px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #4b5563;
+  }
+  
+  .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s;
+  
+      &:focus-visible {
+        outline: 2px solid #d7263d;
+        outline-offset: 2px;
+      }
+    }
+  
+    .primary {
+      border: none;
+      background: #d7263d;
+      color: white;
+  
+      &:hover {
+        background: #b81f33;
+      }
+    }
+  
+    .secondary {
+      border: 1px solid #d7263d;
+      background: white;
+      color: #d7263d;
+  
+      &:hover {
+        background: #fdecee;
+      }
+    }
+  }
+  
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+  }
+  
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }

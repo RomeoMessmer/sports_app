@@ -1,0 +1,51 @@
+<article class="next-race">
+  <header class="next-race__head">
+    <span class="next-race__eyebrow">
+      Next race
+      @if (round()) {
+        · Round {{ round() }}
+      }
+    </span>
+    <h2 class="next-race__name">{{ name() }}</h2>
+    @if (location() || country()) {
+      <p class="next-race__place">
+        {{ location() }}
+        @if (location() && country()) {
+          ,
+        }
+        {{ country() }}
+      </p>
+    }
+  </header>
+
+  @if (isLive()) {
+    <p class="next-race__live">
+      <span class="next-race__dot"></span>
+      Race underway
+    </p>
+  } @else {
+    <p class="next-race__label">{{ label() }}</p>
+    <div class="next-race__countdown" role="timer" aria-live="off">
+      <div class="unit">
+        <span class="unit__value">{{ countdown().days }}</span>
+        <span class="unit__label">{{ countdown().days === 1 ? 'Day' : 'Days' }}</span>
+      </div>
+      <div class="unit">
+        <span class="unit__value">{{ pad(countdown().hours) }}</span>
+        <span class="unit__label">Hrs</span>
+      </div>
+      <div class="unit">
+        <span class="unit__value">{{ pad(countdown().minutes) }}</span>
+        <span class="unit__label">Min</span>
+      </div>
+      <div class="unit">
+        <span class="unit__value">{{ pad(countdown().seconds) }}</span>
+        <span class="unit__label">Sec</span>
+      </div>
+    </div>
+  }
+
+  <p class="next-race__date">
+    {{ startDate() | date: 'EEEE, d MMMM · HH:mm' }} <span>your time</span>
+  </p>
+</article>

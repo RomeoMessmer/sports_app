@@ -1,0 +1,5 @@
+<app-header></app-header>
+<router-outlet />
+@if (errors.current(); as err) {
+  <app-error-dialog [title]="err.title" [message]="err.message" (closed)="errors.clear()" />
+}

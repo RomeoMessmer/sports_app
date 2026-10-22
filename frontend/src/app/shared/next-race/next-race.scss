@@ -1,0 +1,109 @@
+:host {
+    display: block;
+  }
+  
+  .next-race {
+    background: transparent;
+    color: var(--text, #16161a);
+    border: 1px solid var(--border, #e3e3e0);
+    border-radius: 12px;
+    box-shadow: var(--shadow, 0 4px 12px rgba(0, 0, 0, 0.25));
+    padding: 24px;
+    width: 100%;
+    max-width: var(--next-race-max-width, 520px);
+    margin: 0 auto;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  
+  .next-race__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent, #d7262c);
+  }
+  
+  .next-race__name {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    margin: 6px 0 4px;
+  }
+  
+  .next-race__place {
+    margin: 0;
+    color: var(--muted, #5f5f6b);
+  }
+  
+  .next-race__label {
+    margin: 20px 0 8px;
+    font-size: 0.85rem;
+    color: var(--muted, #5f5f6b);
+  }
+  
+  .next-race__countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 4px;
+    border-radius: 8px;
+    background: var(--bg, #f6f6f4);
+  }
+  
+  .unit__value {
+    font-size: clamp(1.5rem, 6vw, 2.25rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  
+  .unit__label {
+    margin-top: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted, #5f5f6b);
+  }
+  
+  .next-race__live {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--accent, #d7262c);
+  }
+  
+  .next-race__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .next-race__dot { animation: none; }
+  }
+  
+  .next-race__date {
+    margin: 16px 0 0;
+    font-size: 0.9rem;
+  
+    span {
+      color: var(--muted, #5f5f6b);
+    }
+  }

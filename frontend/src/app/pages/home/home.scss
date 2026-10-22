@@ -1,0 +1,21 @@
+.container {
+    display: flex;
+    justify-content: center;  /* waagerecht mittig */
+    align-items: center;      /* senkrecht mittig */
+    gap: 24px;
+    width: 100%;
+    height: 80vh;
+  }
+  
+  .container app-image-tile {
+    margin-top: 5%;
+    width: 30%;
+    height: 100%;
+  }
+
+  .next-race-container {
+    padding: 16px;              /* leichter Abstand rundherum */
+    box-sizing: border-box;
+    width: 100%;
+    --next-race-max-width: none; /* Widget darf die ganze Breite nutzen */
+  }
