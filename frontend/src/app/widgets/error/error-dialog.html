@@ -1,0 +1,23 @@
+<dialog
+  #dialog
+  class="error-dialog"
+  aria-labelledby="error-title"
+  (close)="onClose()"
+  (click)="onBackdropClick($event)"
+>
+  <div class="content">
+    <div class="icon" aria-hidden="true">!</div>
+
+    <h2 id="error-title">{{ title() }}</h2>
+    <p>{{ message() }}</p>
+
+    <div class="actions">
+      @if (retryLabel()) {
+        <button type="button" class="secondary" (click)="onRetry()">
+          {{ retryLabel() }}
+        </button>
+      }
+      <button type="button" class="primary" (click)="close()" autofocus>Schließen</button>
+    </div>
+  </div>
+</dialog>

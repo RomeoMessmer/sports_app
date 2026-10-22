@@ -1,0 +1,20 @@
+<div class="container-login">
+  <div class="login-box">
+    <img src="logo-mark.svg" alt="F1 Tippspiel" />
+    <div class="login" [formGroup]="form">
+      <input type="email" placeholder="E-Mail" formControlName="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="field-error">Bitte gib eine gültige E-Mail-Adresse ein.</span>
+      }
+      <input type="password" placeholder="Passwort" formControlName="password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error">Bitte gib ein gültiges Passwort ein.</span>
+      }
+      <button type="submit" (click)="onSubmit()">Anmelden</button>
+    </div>
+    <p class="register-hint">
+      Noch kein Konto?
+      <a routerLink="/register">Jetzt registrieren</a>
+    </p>
+  </div>
+</div>

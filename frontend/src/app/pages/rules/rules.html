@@ -1,0 +1,64 @@
+<section class="rules">
+  <header class="rules__header">
+    <p class="rules__eyebrow">How scoring works</p>
+    <h1>Rules</h1>
+    <p class="rules__lead">
+      Before each race you predict the Top 10, the polesitter, the fastest lap and a few extras.
+      After the race, your prediction is scored against the official result. The best possible
+      weekend is worth <strong>{{ maxPoints }} points</strong>.
+    </p>
+  </header>
+
+  @for (group of groups; track group.name) {
+    <div class="group">
+      <div class="group__head">
+        <h2>{{ group.name }}</h2>
+        @if (group.exclusive) {
+          <span class="group__tag">Best result counts</span>
+        } @else {
+          <span class="group__tag group__tag--stack">Stacks</span>
+        }
+      </div>
+      <p class="group__intro">{{ group.intro }}</p>
+
+      <ul class="group__rules">
+        @for (rule of group.rules; track rule.title) {
+          <li class="rule">
+            <span class="rule__points" [class.rule__points--jackpot]="rule.points >= 1000">
+              {{ rule.points }}
+              <small>{{ rule.points === 1 ? 'pt' : 'pts' }}</small>
+            </span>
+            <div class="rule__text">
+              <h3>{{ rule.title }}</h3>
+              <p>{{ rule.description }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div class="example">
+    <h2>Example</h2>
+    <p class="group__intro">
+      You get eight drivers of the Top 10 right, the right podium in the wrong order, the winner and
+      the polesitter, but miss the fastest lap.
+    </p>
+    <table class="example__table">
+      <tbody>
+        @for (line of example; track line.label) {
+          <tr [class.miss]="!line.hit">
+            <td>{{ line.label }}</td>
+            <td class="num">{{ line.hit ? '+' + line.points : '0' }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Total</td>
+          <td class="num">{{ exampleTotal }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
