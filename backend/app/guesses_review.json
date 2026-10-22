@@ -1,0 +1,2291 @@
+[
+  {
+    "season": 2025,
+    "round": 1,
+    "user": "Leti",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 1,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 2,
+    "user": "Leti",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 2,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 3,
+    "user": "Leti",
+    "status": "unbekannte Namen: Isaac; Top 10 unvollständig oder doppelt",
+    "guess": {
+      "top10": [
+        "81",
+        "1",
+        "16",
+        "4",
+        "63",
+        "44",
+        "12",
+        null,
+        "22",
+        "23"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "81",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "INTERMEDIATE",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 3,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 4,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "81",
+        "16",
+        "4",
+        "12",
+        "1",
+        "63",
+        "44",
+        "55",
+        "22",
+        "10"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 4,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 5,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "81",
+        "63",
+        "1",
+        "16",
+        "4",
+        "12",
+        "44",
+        "22",
+        "55",
+        "23"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "4",
+      "fastest_lap": "81",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 5,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 6,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "1",
+        "12",
+        "4",
+        "81",
+        "63",
+        "16",
+        "55",
+        "44",
+        "22",
+        "6"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "1",
+      "fastest_lap": "16",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 6,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 7,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "81",
+        "4",
+        "1",
+        "63",
+        "55",
+        "16",
+        "23",
+        "14",
+        "12",
+        "44"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "HARD",
+        "MEDIUM",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 7,
+    "user": "Romeo",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 8,
+    "user": "Leti",
+    "status": "unbekannte Namen: Estie Bestie; Top 10 unvollständig oder doppelt",
+    "guess": {
+      "top10": [
+        "16",
+        "4",
+        "81",
+        "1",
+        "44",
+        "6",
+        null,
+        "23",
+        "63",
+        "30"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "16",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Tsunoda better than Verstappen?",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 8,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "4",
+        "1",
+        "81",
+        "6",
+        "44",
+        "14",
+        "31",
+        "55",
+        "30"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "SOFT",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 9,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "81",
+        "1",
+        "4",
+        "16",
+        "63",
+        "44",
+        "12",
+        "6",
+        "23",
+        "10"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "63",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Isack Hadjar Top 5",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 9,
+    "user": "Romeo",
+    "status": "Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        "81",
+        "16",
+        "1",
+        "4",
+        "63",
+        "44",
+        "12",
+        "14",
+        "23",
+        "10"
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "81",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Lewis not in Q3?",
+      "pit_strategy": [
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 10,
+    "user": "Leti",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "81",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both Williams in Q3?",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 10,
+    "user": "Romeo",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "McLaren not in Top 4?",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 11,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "1",
+        "63",
+        "44",
+        "12",
+        "10",
+        "30",
+        "5",
+        "4",
+        "81"
+      ],
+      "pole": "1",
+      "sprint_pole": null,
+      "dod": "5",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Oscar not in Q3",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 11,
+    "user": "Romeo",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both Astons in Q3",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 12,
+    "user": "Leti",
+    "status": "Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        "81",
+        "4",
+        "44",
+        "16",
+        "1",
+        "63",
+        "12",
+        "10",
+        "55",
+        "14"
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": "81",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Nico on Pole (Tristan’s suggestion) 😂",
+      "pit_strategy": [
+        "MEDIUM",
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 12,
+    "user": "Romeo",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "McLaren not in Top 3",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 13,
+    "user": "Leti",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Gabi in Q3?",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 13,
+    "user": "Romeo",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "81",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Haas in Top 6?",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 14,
+    "user": "Leti",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar; zu spät, ignoriert: pole",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Yuki outqualifies Max 😅",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 14,
+    "user": "Romeo",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar; zu spät, ignoriert: pole",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Kimi outqualifies George?",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 15,
+    "user": "Leti",
+    "status": "unbekannte Namen: Charles Leclerc 🎊💪🏻, Max Vestappen; Top 10 unvollständig oder doppelt",
+    "guess": {
+      "top10": [
+        null,
+        "81",
+        "4",
+        null,
+        "63",
+        "44",
+        "14",
+        "5",
+        "18",
+        "6"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "INTERMEDIATE",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 15,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 16,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "81",
+        "4",
+        "16",
+        "63",
+        "44",
+        "12",
+        "5",
+        "1",
+        "87",
+        "22"
+      ],
+      "pole": "81",
+      "sprint_pole": null,
+      "dod": "87",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "one Ferrari out in Q1",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 16,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 17,
+    "user": "Leti",
+    "status": "unbekannte Namen: George Russel; Top 10 unvollständig oder doppelt",
+    "guess": {
+      "top10": [
+        "1",
+        "4",
+        null,
+        "81",
+        "16",
+        "55",
+        "30",
+        "12",
+        "22",
+        "6"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "30",
+      "fastest_lap": "16",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 17,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 18,
+    "user": "Leti",
+    "status": "unbekannte Namen: Nico Hulkenberg; Top 10 unvollständig oder doppelt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        "1",
+        "63",
+        "81",
+        "4",
+        "16",
+        "12",
+        "44",
+        "6",
+        null,
+        "14"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "63",
+      "fastest_lap": "1",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 18,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2025,
+    "round": 19,
+    "user": "Leti",
+    "status": "zu spät, ignoriert: pole",
+    "guess": {
+      "top10": [
+        "1",
+        "16",
+        "4",
+        "81",
+        "63",
+        "44",
+        "12",
+        "27",
+        "87",
+        "55"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "1",
+      "underperformer": "81",
+      "overperformer": "27",
+      "bold_prediction": "Eins der Top Teams beide nicht in Q3",
+      "pit_strategy": [
+        "HARD",
+        "MEDIUM",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 19,
+    "user": "Romeo",
+    "status": "Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        "63",
+        "1",
+        "81",
+        "4",
+        "44",
+        "16",
+        "6",
+        "14",
+        "87",
+        "27"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "63",
+      "fastest_lap": "63",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 20,
+    "user": "Leti",
+    "status": "zu spät, ignoriert: pole",
+    "guess": {
+      "top10": [
+        "16",
+        "44",
+        "81",
+        "63",
+        "12",
+        "1",
+        "4",
+        "6",
+        "87",
+        "22"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "1",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "One MrLaren not in Q3?",
+      "pit_strategy": [
+        "SOFT",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 20,
+    "user": "Romeo",
+    "status": "Pit Strategy unklar; zu spät, ignoriert: pole",
+    "guess": {
+      "top10": [
+        "4",
+        "16",
+        "1",
+        "44",
+        "81",
+        "63",
+        "12",
+        "87",
+        "22",
+        "55"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "4",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both Aston in Q3",
+      "pit_strategy": [
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 21,
+    "user": "Leti",
+    "status": "zu spät, ignoriert: sprint pole",
+    "guess": {
+      "top10": [
+        "4",
+        "16",
+        "81",
+        "12",
+        "63",
+        "6",
+        "1",
+        "44",
+        "87",
+        "22"
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": "87",
+      "fastest_lap": "81",
+      "underperformer": "43",
+      "overperformer": "6",
+      "bold_prediction": "7 different teams in q3?",
+      "pit_strategy": [
+        "MEDIUM",
+        "INTERMEDIATE",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 21,
+    "user": "Romeo",
+    "status": "Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        "16",
+        "12",
+        "81",
+        "63",
+        "6",
+        "44",
+        "1",
+        "87",
+        "30",
+        "4"
+      ],
+      "pole": "81",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Lando not in Q3",
+      "pit_strategy": [
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 22,
+    "user": "Leti",
+    "status": "zu spät, ignoriert: sprint pole",
+    "guess": {
+      "top10": [
+        "4",
+        "1",
+        "63",
+        "81",
+        "16",
+        "55",
+        "6",
+        "30",
+        "14",
+        "27"
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": "55",
+      "fastest_lap": "4",
+      "underperformer": "43",
+      "overperformer": "6",
+      "bold_prediction": "Max not in Q3 back to back",
+      "pit_strategy": [
+        "MEDIUM",
+        "SOFT",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 22,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "1",
+        "4",
+        "81",
+        "55",
+        "63",
+        "16",
+        "6",
+        "14",
+        "10",
+        "30"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "1",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Lewis not in Q3?",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 23,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "1",
+        "81",
+        "4",
+        "63",
+        "16",
+        "12",
+        "6",
+        "55",
+        "10",
+        "30"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 23,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "81",
+        "1",
+        "4",
+        "63",
+        "12",
+        "55",
+        "16",
+        "14",
+        "10",
+        "27"
+      ],
+      "pole": "1",
+      "sprint_pole": null,
+      "dod": "81",
+      "fastest_lap": "81",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Isack Top 5",
+      "pit_strategy": [
+        "MEDIUM",
+        "MEDIUM",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 24,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "63",
+        "81",
+        "12",
+        "6",
+        "14",
+        "22",
+        "5",
+        "55",
+        "30"
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": "22",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Not all of the title contenders in the Top 5?",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2025,
+    "round": 24,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "1",
+        "81",
+        "16",
+        "63",
+        "4",
+        "14",
+        "12",
+        "5",
+        "44",
+        "31"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "81",
+      "fastest_lap": "1",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 1,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "63",
+        "12",
+        "16",
+        "6",
+        "4",
+        "81",
+        "44",
+        "1",
+        "41",
+        "5"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "81",
+      "fastest_lap": "63",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both Cadillacs in Q3 <This message was edited>",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 1,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  },
+  {
+    "season": 2026,
+    "round": 2,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "12",
+        "63",
+        "44",
+        "81",
+        "1",
+        "4",
+        "6",
+        "10",
+        "87"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "87",
+      "fastest_lap": "44",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "One Audi in Top 5?",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 2,
+    "user": "Romeo",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "63",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": "1",
+      "overperformer": null,
+      "bold_prediction": "Both Racing Bull in Q3?",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 3,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "12",
+        "63",
+        "16",
+        "44",
+        "4",
+        "81",
+        "1",
+        "6",
+        "41",
+        "10"
+      ],
+      "pole": "12",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "44",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "no Mercedes Pole?",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 3,
+    "user": "Romeo",
+    "status": "Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        "12",
+        "16",
+        "63",
+        "81",
+        "4",
+        "44",
+        "6",
+        "1",
+        "10",
+        "27"
+      ],
+      "pole": "63",
+      "sprint_pole": null,
+      "dod": "12",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Aston Martin in Q3",
+      "pit_strategy": [
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 4,
+    "user": "Leti",
+    "status": "zu spät, ignoriert: pole",
+    "guess": {
+      "top10": [
+        "12",
+        "16",
+        "63",
+        "1",
+        "44",
+        "81",
+        "4",
+        "6",
+        "87",
+        "27"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": "16",
+      "bold_prediction": "One Cadillac in Q3 <This message was edited>",
+      "pit_strategy": [
+        "MEDIUM",
+        "INTERMEDIATE"
+      ],
+      "sprint": [
+        {
+          "points": 1,
+          "driver": "16",
+          "position": 1
+        },
+        {
+          "points": 2,
+          "driver": "10",
+          "position": 8
+        },
+        {
+          "points": 3,
+          "driver": "4",
+          "position": 2
+        },
+        {
+          "points": 4,
+          "driver": "23",
+          "position": 11
+        },
+        {
+          "points": 5,
+          "driver": "1",
+          "position": 4
+        }
+      ]
+    }
+  },
+  {
+    "season": 2026,
+    "round": 4,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "1",
+        "12",
+        "44",
+        "4",
+        "63",
+        "81",
+        "6",
+        "27",
+        "43"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Max Front Row",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "INTERMEDIATE"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 5,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "4",
+        "63",
+        "12",
+        "81",
+        "44",
+        "16",
+        "1",
+        "6",
+        "10",
+        "41"
+      ],
+      "pole": "12",
+      "sprint_pole": "16",
+      "dod": "81",
+      "fastest_lap": "63",
+      "underperformer": null,
+      "overperformer": "87",
+      "bold_prediction": "Max Pole 😂",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": [
+        {
+          "points": 1,
+          "driver": "16",
+          "position": 4
+        },
+        {
+          "points": 2,
+          "driver": "12",
+          "position": 2
+        },
+        {
+          "points": 3,
+          "driver": "4",
+          "position": 3
+        },
+        {
+          "points": 4,
+          "driver": "23",
+          "position": 11
+        },
+        {
+          "points": 5,
+          "driver": "1",
+          "position": 5
+        }
+      ]
+    }
+  },
+  {
+    "season": 2026,
+    "round": 5,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "63",
+        "12",
+        "4",
+        "44",
+        "1",
+        "81",
+        "16",
+        "6",
+        "41",
+        "5"
+      ],
+      "pole": "63",
+      "sprint_pole": "63",
+      "dod": "63",
+      "fastest_lap": "12",
+      "underperformer": "44",
+      "overperformer": "14",
+      "bold_prediction": "Alonso Q3",
+      "pit_strategy": [
+        "WET",
+        "MEDIUM"
+      ],
+      "sprint": [
+        {
+          "points": 1,
+          "driver": "63",
+          "position": 2
+        },
+        {
+          "points": 2,
+          "driver": "16",
+          "position": 3
+        },
+        {
+          "points": 3,
+          "driver": "1",
+          "position": 6
+        },
+        {
+          "points": 4,
+          "driver": "55",
+          "position": 8
+        },
+        {
+          "points": 5,
+          "driver": "4",
+          "position": 1
+        }
+      ]
+    }
+  },
+  {
+    "season": 2026,
+    "round": 6,
+    "user": "Leti",
+    "status": "Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        "12",
+        "44",
+        "16",
+        "1",
+        "63",
+        "6",
+        "81",
+        "4",
+        "10",
+        "23"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "12",
+      "fastest_lap": "16",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "No Mercedes in Top 3?",
+      "pit_strategy": [
+        "HARD",
+        null
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 6,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "1",
+        "44",
+        "16",
+        "12",
+        "63",
+        "6",
+        "81",
+        "4",
+        "23",
+        "10"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "12",
+      "fastest_lap": "16",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both Audi in Q3",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 7,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "12",
+        "63",
+        "16",
+        "44",
+        "1",
+        "81",
+        "6",
+        "4",
+        "30",
+        "41"
+      ],
+      "pole": "12",
+      "sprint_pole": null,
+      "dod": "12",
+      "fastest_lap": "63",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Charles Front Row?",
+      "pit_strategy": [
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 7,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "63",
+        "44",
+        "16",
+        "12",
+        "1",
+        "81",
+        "4",
+        "6",
+        "27",
+        "43"
+      ],
+      "pole": "63",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "16",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both RB in Q3",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 8,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "44",
+        "63",
+        "12",
+        "1",
+        "81",
+        "4",
+        "6",
+        "87",
+        "30"
+      ],
+      "pole": "63",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "63",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both Cadillac make it out of Q1?",
+      "pit_strategy": [
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 8,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "63",
+        "16",
+        "1",
+        "12",
+        "44",
+        "6",
+        "81",
+        "30",
+        "5",
+        "10"
+      ],
+      "pole": "12",
+      "sprint_pole": null,
+      "dod": "1",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Both RB in Q3",
+      "pit_strategy": [
+        "SOFT",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 9,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "12",
+        "16",
+        "44",
+        "63",
+        "1",
+        "4",
+        "81",
+        "6",
+        "41",
+        "5"
+      ],
+      "pole": "12",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "44",
+      "underperformer": "44",
+      "overperformer": "16",
+      "bold_prediction": "One Aston or Cadillac in Q2? 😂",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": [
+        {
+          "points": 1,
+          "driver": "4",
+          "position": 3
+        },
+        {
+          "points": 2,
+          "driver": "16",
+          "position": 1
+        },
+        {
+          "points": 3,
+          "driver": "1",
+          "position": 2
+        },
+        {
+          "points": 4,
+          "driver": "10",
+          "position": 8
+        },
+        {
+          "points": 5,
+          "driver": "81",
+          "position": 5
+        }
+      ]
+    }
+  },
+  {
+    "season": 2026,
+    "round": 9,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "12",
+        "44",
+        "63",
+        "6",
+        "1",
+        "4",
+        "81",
+        "41",
+        "87"
+      ],
+      "pole": "44",
+      "sprint_pole": "44",
+      "dod": "16",
+      "fastest_lap": "44",
+      "underperformer": "63",
+      "overperformer": "81",
+      "bold_prediction": "George not in Q3",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "SOFT"
+      ],
+      "sprint": [
+        {
+          "points": 1,
+          "driver": "16",
+          "position": 2
+        },
+        {
+          "points": 2,
+          "driver": "1",
+          "position": 4
+        },
+        {
+          "points": 3,
+          "driver": "41",
+          "position": 9
+        },
+        {
+          "points": 4,
+          "driver": "44",
+          "position": 1
+        },
+        {
+          "points": 5,
+          "driver": "18",
+          "position": 22
+        }
+      ]
+    }
+  },
+  {
+    "season": 2026,
+    "round": 10,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "12",
+        "63",
+        "16",
+        "44",
+        "81",
+        "1",
+        "4",
+        "41",
+        "43",
+        "30"
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Liam Top 5",
+      "pit_strategy": [
+        "HARD",
+        "MEDIUM",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 10,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "12",
+        "63",
+        "16",
+        "1",
+        "44",
+        "4",
+        "81",
+        "6",
+        "41",
+        "5"
+      ],
+      "pole": "12",
+      "sprint_pole": null,
+      "dod": "12",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "Max not in Q3",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 11,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "4",
+        "16",
+        "12",
+        "44",
+        "1",
+        "63",
+        "81",
+        "6",
+        "27",
+        "41"
+      ],
+      "pole": "12",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "An Aston in Q2?",
+      "pit_strategy": [
+        "HARD",
+        "MEDIUM",
+        "MEDIUM"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 11,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "4",
+        "44",
+        "63",
+        "1",
+        "81",
+        "6",
+        "41",
+        "27",
+        "10"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "16",
+      "fastest_lap": "44",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "One Driver out of Top 4 teams out in Q1?",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 12,
+    "user": "Leti",
+    "status": "zu spät, ignoriert: pole",
+    "guess": {
+      "top10": [
+        "12",
+        "63",
+        "4",
+        "16",
+        "81",
+        "44",
+        "1",
+        "30",
+        "5",
+        "22"
+      ],
+      "pole": null,
+      "sprint_pole": "63",
+      "dod": "12",
+      "fastest_lap": "63",
+      "underperformer": "44",
+      "overperformer": null,
+      "bold_prediction": "Ferrari Front Row 😅",
+      "pit_strategy": [
+        "HARD",
+        "MEDIUM",
+        "MEDIUM"
+      ],
+      "sprint": [
+        {
+          "points": 1,
+          "driver": "1",
+          "position": 4
+        },
+        {
+          "points": 2,
+          "driver": "4",
+          "position": 2
+        },
+        {
+          "points": 3,
+          "driver": "5",
+          "position": 8
+        },
+        {
+          "points": 4,
+          "driver": "16",
+          "position": 1
+        },
+        {
+          "points": 5,
+          "driver": "81",
+          "position": 3
+        }
+      ]
+    }
+  },
+  {
+    "season": 2026,
+    "round": 12,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "63",
+        "4",
+        "16",
+        "81",
+        "44",
+        "1",
+        "41",
+        "30",
+        "5",
+        "10"
+      ],
+      "pole": "16",
+      "sprint_pole": "12",
+      "dod": "4",
+      "fastest_lap": "4",
+      "underperformer": "1",
+      "overperformer": "12",
+      "bold_prediction": "Both Aston in Q2?",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 13,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "63",
+        "16",
+        "10",
+        "44",
+        "1",
+        "4",
+        "81",
+        "43",
+        "12",
+        "30"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "10",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 13,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "16",
+        "63",
+        "44",
+        "10",
+        "81",
+        "4",
+        "1",
+        "12",
+        "43",
+        "41"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "12",
+      "fastest_lap": "16",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "No Italian Top 3 (No Kimi or Ferrari)",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 14,
+    "user": "Leti",
+    "status": "Top 10 unvollständig oder doppelt; DoD fehlt/unbekannt; Fastest Lap fehlt/unbekannt; Pit Strategy unklar",
+    "guess": {
+      "top10": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pole": "4",
+      "sprint_pole": null,
+      "dod": null,
+      "fastest_lap": null,
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "one top team car out in Q1",
+      "pit_strategy": [],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 14,
+    "user": "Romeo",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "4",
+        "12",
+        "44",
+        "1",
+        "16",
+        "81",
+        "63",
+        "30",
+        "41",
+        "10"
+      ],
+      "pole": "16",
+      "sprint_pole": null,
+      "dod": "4",
+      "fastest_lap": "12",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": "3 people crash out",
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD",
+        "SOFT"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 15,
+    "user": "Leti",
+    "status": "ok",
+    "guess": {
+      "top10": [
+        "12",
+        "4",
+        "1",
+        "16",
+        "44",
+        "63",
+        "81",
+        "30",
+        "41",
+        "43"
+      ],
+      "pole": null,
+      "sprint_pole": null,
+      "dod": "12",
+      "fastest_lap": "4",
+      "underperformer": null,
+      "overperformer": null,
+      "bold_prediction": null,
+      "pit_strategy": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "sprint": null
+    }
+  },
+  {
+    "season": 2026,
+    "round": 15,
+    "user": "Romeo",
+    "status": "kein Tipp erkannt",
+    "guess": null
+  }
+]

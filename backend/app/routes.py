@@ -2,12 +2,12 @@ import json
 
 import fastf1
 from flask import request
+from flask_jwt_extended import jwt_required, current_user
 
-
-from calculation import score_weekend, calculate_standings_points
-from database import db
-from models import Season, Race, Guess, Group, User
-from results import start_new_season, get_race_results
+from app.calculation import score_weekend, calculate_standings_points
+from app.database import db
+from app.models import Season, Race, Guess, Group, User
+from app.results import start_new_season, get_race_results
 
 
 def register_routes(app):
@@ -41,24 +41,12 @@ def register_routes(app):
         return "Success"
 
     @app.route("/start_new_season")
+    @jwt_required()
     def start_season():
         return start_new_season(2025)
 
-    @app.route("/create_new_user", methods=["POST"])
-    def create_new_user():
-        data = request.get_json()
-
-        name = data["name"]
-        password = data["password"]
-
-        new_user = User(name=name, password=password, championships=0)
-
-        db.session.add(new_user)
-        db.session.commit()
-
-        return {"username": new_user.name, "user_id": new_user.id}
-
     @app.route("/get_guess")
+    @jwt_required()
     def get_guess():
         data = request.get_json()
 
@@ -73,6 +61,7 @@ def register_routes(app):
         return {"data": guess.guess_data}
 
     @app.route("/post_guess", methods=["POST"])
+    @jwt_required()
     def post_guess():
         data = request.get_json()
 
@@ -88,6 +77,7 @@ def register_routes(app):
         return {"data": new_guess.guess_data}
 
     @app.route("/get_group_data")
+    @jwt_required()
     def get_group_data():
         data = request.get_json()
 
@@ -97,25 +87,25 @@ def register_routes(app):
         return {"name": guess_group.name, "standings": guess_group.standings, "user_count": len(guess_group.users)}
 
     @app.route("/create_new_group", methods=["POST"])
+    @jwt_required()
     def create_new_group():
         data = request.get_json()
 
         name = data["name"]
-        user_id = data["user_id"]
         password = data["password"]
 
-        user = User.query.filter(User.id == user_id).first()
-        currentSeason = Season.query.filter(Season.finished == False).first()
-        currentRace = Race.query.filter(Race.finished == False).first()
-        currentRace = 24 if currentRace is None else currentRace.id
-        new_group = Group(name=name, password=password, currentSeason=currentSeason.id, currentRace=currentRace, standings=json.dumps({}), user_standings=json.dumps({}))
+        user = User.query.filter(User.id == current_user.id).first()
+        current_season = Season.query.filter(Season.finished == False).first()
+        current_race = Race.query.filter(Race.finished == False).first()
+        current_race = 24 if current_race is None else current_race.id
+        new_group = Group(name=name, password=password, currentSeason=current_season.id, currentRace=current_race, standings=json.dumps({}), user_standings=json.dumps({}))
         db.session.add(new_group)
 
         new_group.users.append(user)
         standings = json.loads(new_group.standings)
         user_standings = json.loads(new_group.user_standings)
-        standings[user_id] = 0
-        user_standings[user_id] = json.dumps({})
+        standings[current_user.id] = 0
+        user_standings[current_user.id] = json.dumps({})
         new_group.standings = json.dumps(standings)
         new_group.user_standings = json.dumps(user_standings)
 
@@ -124,6 +114,7 @@ def register_routes(app):
         return {"name": new_group.name}
 
     @app.route("/join_group", methods=["POST"])
+    @jwt_required()
     def join_group():
         data = request.get_json()
 
@@ -150,6 +141,7 @@ def register_routes(app):
         return "User joined"
 
     @app.route("/get_guess_results", methods=["POST"])
+    @jwt_required()
     def get_guess_results():
         data = request.get_json(silent=True) or {}
         judgments = data.get("judgments", {})
@@ -159,7 +151,3 @@ def register_routes(app):
     def get_standings():
         current_season = Season.query.filter(Season.finished == False).first()
         return calculate_standings_points(current_season)
-
-
-
-

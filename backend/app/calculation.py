@@ -1,8 +1,8 @@
 import json
 
-from database import db
-from models import Guess, Race, Season, Group
-from results import get_driver_standings_order
+from app.database import db
+from app.models import Guess, Race, Season, Group
+from app.results import get_driver_standings_order
 
 """
 This function calculates the points for all races that have finished
