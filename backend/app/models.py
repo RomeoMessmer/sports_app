@@ -1,4 +1,4 @@
-from sqlalchemy import Table
+import json
 
 from app.database import db
 
@@ -22,6 +22,7 @@ driver_season = db.Table(
 class Driver(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True)
+    code = db.Column(db.String(80), unique=True)
     headshot_url = db.Column(db.String(500))
 
     season_numbers = db.relationship(
@@ -32,6 +33,12 @@ class Driver(db.Model):
         for dn in self.season_numbers:
             if dn.season_id == season_id:
                 return dn.number
+        return None
+
+    def drove_for(self, season_id):
+        for dn in self.season_numbers:
+            if dn.season_id == season_id:
+                return dn.team.name
         return None
 
 
@@ -69,9 +76,11 @@ class DriverNumber(db.Model):
         db.Integer, db.ForeignKey("season.id", ondelete="CASCADE"), primary_key=True
     )
     number = db.Column(db.String(20), nullable=False, unique=True)
+    team_id = db.Column(db.Integer, db.ForeignKey("team.id"))
 
     driver = db.relationship("Driver", back_populates="season_numbers")
     season = db.relationship("Season", back_populates="driver_numbers")
+    team = db.relationship("Team", back_populates="season_entries")
 
     __table_args__ = (
         db.UniqueConstraint("season_id", "number", name="uq_season_number"),
@@ -83,11 +92,24 @@ class Group(db.Model):
     name = db.Column(db.String(80), unique=True)
     standings = db.Column(db.String(500))
     user_standings = db.Column(db.String(500))
-    currentSeason = db.Column(db.Integer, db.ForeignKey("season.id"))
-    currentRace = db.Column(db.Integer, db.ForeignKey("race.id"))
     password = db.Column(db.String(80))
     users = db.relationship("User", secondary=user_group, back_populates="groups")
 
+    @property
+    def standings_data(self):
+        return json.loads(self.standings) if self.standings else []
+
+    @standings_data.setter
+    def standings_data(self, value):
+        self.standings = json.dumps(value)
+
+    @property
+    def user_standings_data(self):
+        return json.loads(self.user_standings) if self.user_standings else []
+
+    @user_standings_data.setter
+    def user_standings_data(self, value):
+        self.user_standings = json.dumps(value)
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -101,6 +123,10 @@ class Team(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True)
     points = db.Column(db.Integer)
+    season_entries = db.relationship("DriverNumber", back_populates="team")
+
+    def drivers_in(self, season_id):
+        return [e.driver for e in self.season_entries if e.season_id == season_id]
 
 class Track(db.Model):
     id = db.Column(db.Integer, primary_key=True)

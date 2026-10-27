@@ -10,7 +10,7 @@ from fastf1.core import Session, SessionResults
 
 from app.database import db
 from app.models import Season, Track, Race, Driver, DriverNumber
-from app.model_creation import create_track, create_tracks, create_season
+from app.model_creation import create_track, create_tracks, create_season, create_new_group
 
 """
 Fetches the races for a new season and adds them to the database
@@ -130,22 +130,26 @@ def add_new_drivers(session: Session, season: Season):
         driver_to_add = session.get_driver(driver)
         drivers_stored_general = (Driver.query.filter(Driver.name == driver_to_add.FullName).first())
         drivers_stored_season = (DriverNumber.query.filter(DriverNumber.number == driver)).first()
-        if drivers_stored_general is None:
-            new_driver = Driver(name=driver_to_add.FullName, headshot_url=driver_to_add.HeadshotUrl)
-            db.session.add(new_driver)
-            db.session.commit()
-            drivers_stored_general = new_driver
-        if drivers_stored_season is None:
-            new_driver_season = DriverNumber(driver=drivers_stored_general, season=season, number=driver_to_add.DriverNumber)
-            db.session.add(new_driver_season)
-            standings = json.loads(season.standings)
-            standings[str(driver)] = 0
-            season.standings = json.dumps(standings)
-            try:
+        try:
+            if drivers_stored_general is None:
+                new_driver = Driver(name=driver_to_add.FullName, headshot_url=driver_to_add.HeadshotUrl, code=driver_to_add.Abbreviation)
+                db.session.add(new_driver)
                 db.session.commit()
-            except IntegrityError:
-                db.session.rollback()
-                continue
+                drivers_stored_general = new_driver
+            if drivers_stored_season is None:
+                new_driver_season = DriverNumber(driver=drivers_stored_general, season=season, number=driver_to_add.DriverNumber)
+                db.session.add(new_driver_season)
+                standings = json.loads(season.standings)
+                standings[str(driver)] = 0
+                season.standings = json.dumps(standings)
+        except IntegrityError:
+            db.session.rollback()
+            continue
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            continue
 
 """
 Puts the received standings in order
@@ -160,6 +164,7 @@ Fetches the results of the 2024 season and onward and puts them in the DB
 def init_app():
     year = 2026
     seasons_left_for_calculation = True
+    create_new_group(name="Global Group", password=None, user=None)
     while seasons_left_for_calculation:
         if fastf1.get_event_schedule(year).empty:
             seasons_left_for_calculation = False
@@ -171,14 +176,17 @@ def init_app():
                 season.standings = json.dumps({})
                 db.session.commit()
 
-            for race in [18]:
+            for race in range(season.number_of_races + 1):
                 try:
                     new_race = Race.query.filter(Race.season == season.id, Race.round == race).first()
-                    results_data = get_race_results(season, new_race)
-                    new_race.result = json.dumps(results_data)
-                    new_race = race_finished(new_race)
-                    db.session.add(new_race)
-                    db.session.commit()
+                    if new_race is None or not race_finished(new_race):
+                        pass
+                    else:
+                        results_data = get_race_results(season, new_race)
+                        new_race.result = json.dumps(results_data)
+                        new_race = race_finished(new_race)
+                        db.session.add(new_race)
+                        db.session.commit()
                 except (ValueError, DataNotLoadedError):
                     continue
             year = year + 1

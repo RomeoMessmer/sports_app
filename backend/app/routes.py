@@ -151,3 +151,10 @@ def register_routes(app):
     def get_standings():
         current_season = Season.query.filter(Season.finished == False).first()
         return calculate_standings_points(current_season)
+
+    @app.route("/get_user_groups")
+    @jwt_required()
+    def get_user_groups():
+        user = User.query.filter(User.id == current_user.id).first()
+        return json.dumps(user.groups)
+

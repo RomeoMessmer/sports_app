@@ -19,12 +19,16 @@ def create_app():
     CORS(app, origins=[app.config["FRONTEND_ORIGIN"]], supports_credentials=True)
 
     from app.auth.auth import auth_bp
+    from app.route_config.home import home_bp
+    from app.route_config.groups import group_bp
     app.register_blueprint(auth_bp)
+    app.register_blueprint(group_bp)
+    app.register_blueprint(home_bp)
 
     # Initialize DB
     init_db(app)
 
-    # Register routes
+    # Register route_config
     register_routes(app)
 
     return app

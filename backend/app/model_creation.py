@@ -1,9 +1,11 @@
 import json
+from sqlite3 import IntegrityError
 from typing import List
 
 import fastf1
+from werkzeug.security import generate_password_hash
 
-from app.models import Track, Season, Race
+from app.models import Track, Season, Race, Group, User
 from app.database import db
 
 
@@ -38,7 +40,8 @@ def create_season(year: int):
         year=year,
         number_of_races=season_events.shape[0] - 1,
         number_of_sprints=number_of_sprints,
-        standings=json.dumps({})
+        standings=json.dumps({}),
+        finished=False,
     )
     db.session.add(season)
     db.session.commit()
@@ -73,3 +76,29 @@ def add_races_for_season(year, season):
             i = i + 1
         except ValueError:
             break
+
+def create_new_group(name: str, password: str | None = None, user: User | None = None) -> Group | None:
+    if Group.query.filter_by(name=name).first() is not None:
+        return None
+
+    group = Group(
+        name=name,
+        password=generate_password_hash(password) if password else None,
+    )
+
+    if user is not None:
+        group.users.append(user)
+
+    db.session.add(group)
+    try:
+        db.session.commit()
+    except IntegrityError:  # z. B. gleicher Name parallel angelegt
+        db.session.rollback()
+        return None
+
+    return group
+
+def add_user_to_group(user: User, group: Group):
+    user_already_in_group = User.query.filter_by(id=user.id).first()
+    group.user.append(user)
+    db.session.commit()
