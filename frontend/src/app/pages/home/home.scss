@@ -1,21 +1,33 @@
-.container {
-    display: flex;
-    justify-content: center;  /* waagerecht mittig */
-    align-items: center;      /* senkrecht mittig */
-    gap: 24px;
-    width: 100%;
-    height: 80vh;
-  }
-  
-  .container app-image-tile {
-    margin-top: 5%;
-    width: 30%;
-    height: 100%;
-  }
+.home-container {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;          // dvh statt vh, damit es auf Mobile nicht unter die Adressleiste rutscht
+  padding: 16px;
+  gap: 24px;
+  box-sizing: border-box;
+}
 
-  .next-race-container {
-    padding: 16px;              /* leichter Abstand rundherum */
-    box-sizing: border-box;
-    width: 100%;
-    --next-race-max-width: none; /* Widget darf die ganze Breite nutzen */
+.next-race-container {
+  flex: 1 1 0;             // 1 Teil
+  min-height: 0;           // wichtig, damit Flex-Kinder schrumpfen dürfen
+  display: flex;           // lässt app-next-race die volle Höhe einnehmen
+  --next-race-max-width: none;
+  height: 100%;
+
+  app-next-race {
+    flex: 1;
   }
+}
+
+.container {
+  flex: 1.5 1 0;            // 1 Teil → 50/50   |   flex: 2 1 0 → Race-Box = oberes Drittel
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+
+  app-image-tile {
+    flex: 0 1 25%;         // nebeneinander, je 30 % Breite
+    height: 80%;          // kein margin-top mehr
+  }
+}

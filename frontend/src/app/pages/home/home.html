@@ -1,20 +1,24 @@
-@if (home()?.next_race; as race) {
-  <div class="next-race-container">
-    <app-next-race
-      [name]="race.name"
-      [location]="race.location"
-      [country]="race.country"
-      [round]="race.round"
-      [start]="race.start"
-    />
+<div class="home-container">
+  @if (home()?.next_race; as race) {
+    <div class="next-race-container">
+      <app-next-race
+        [name]="race.name"
+        [location]="race.location"
+        [country]="race.country"
+        [round]="race.round"
+        [start]="race.start"
+      />
+    </div>
+  }
+
+  <div class="container" [class.container--four]="tiles().length === 4">
+    @for (tile of tiles(); track tile.link) {
+      <app-image-tile
+        [image]="tile.image"
+        [video]="tile.video"
+        [title]="tile.title"
+        [link]="tile.link"
+      />
+    }
   </div>
-}
-<div class="container">
-  <app-image-tile image="user-icon.svg" video="f1_pit_stop.mp4" title="Rules" link="/rules" />
-  <app-image-tile
-    image="user-icon.svg"
-    video="win_video_charles.mp4"
-    title="Standings"
-    link="/standings"
-  />
 </div>
