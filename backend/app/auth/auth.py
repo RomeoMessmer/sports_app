@@ -4,7 +4,7 @@ from flask_jwt_extended import (
     jwt_required, current_user,
 )
 from werkzeug.security import generate_password_hash, check_password_hash
-from app.models import User, db
+from app.models import User, db, Group
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -28,10 +28,13 @@ def register():
     db.session.add(user)
     db.session.commit()
 
-    response = jsonify(user_json(user))
-    set_access_cookies(response, create_access_token(identity=str(user.id)))
+    group = Group.query.filter_by(name="Global Group").first()
+    group.users.append(user)
+    db.session.commit()
 
-    return response, 201
+    token = create_access_token(identity=str(user.id))
+    set_access_cookies(jsonify(user_json(user)), token)
+    return {"token": token, "user": user_json(user)}, 201
 
 @auth_bp.post("/login")
 def login():
@@ -42,9 +45,9 @@ def login():
     if not user or not check_password_hash(user.password, data.get("password") or ""):
         return jsonify(error="E-Mail oder Passwort falsch"), 401
 
-    response = jsonify(user_json(user))
-    set_access_cookies(response, create_access_token(identity=str(user.id)))
-    return response
+    token = create_access_token(identity=str(user.id))
+    set_access_cookies(jsonify(user_json(user)), token)
+    return { "token": token, "user": user_json(user) }
 
 @auth_bp.post("/logout")
 def logout():
