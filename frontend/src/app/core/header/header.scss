@@ -1,35 +1,89 @@
 :host {
-    display: block;
-    position: sticky;
-    top: 16px;                    // Abstand zum oberen Rand, auch beim Scrollen
-    z-index: 100;                 // liegt über dem restlichen Inhalt
-    margin: 16px 16px 0;          // Abstand oben, links, rechts
-  }
-  
-  header {
+  display: block;
+  position: sticky;
+  top: 16px;
+  z-index: 100;
+  margin: 16px 16px 0;
+}
+
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;                      // neu: Abstand, falls es eng wird
+  padding: 8px 24px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.08);
+
+  a {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 24px;
-    background-color: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;          // runde Ecken
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.04),
-      0 8px 24px rgba(0, 0, 0, 0.08);  // weicher Schatten = "schwebt"
-  
-    a {
-      display: flex;
-      cursor: pointer;
-    }
-  
-    .logo {
-      height: 48px;
-      width: auto;
-    }
-  
-    .login {
-      height: 32px;
-      width: auto;
-    }
+    cursor: pointer;
   }
+
+  .logo {
+    height: 48px;
+    width: auto;
+  }
+
+  .login {
+    height: 32px;
+    width: auto;
+  }
+}
+
+.header__login {
+  justify-self: end;
+}
+
+.header-race {
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;                  
+  padding: 6px 14px;
+  background: black;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: white;
+    color: black;
+  }
+}
+
+.header-race__name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent, #d7262c);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-race__time {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.header-race__live {
+  font-weight: 800;
+  color: var(--accent, #d7262c);
+}
+
+@media (max-width: 480px) {
+  header {
+    padding: 8px 16px;
+  }
+
+  .header-race__name {
+    display: none;
+  }
+}

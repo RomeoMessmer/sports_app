@@ -1,8 +1,27 @@
-<header>
-  <a routerLink="/">
+<header class="header">
+  <a routerLink="/" class="header__logo">
     <img src="logo.svg" alt="F1 Tippspiel" class="logo" />
   </a>
-  <a routerLink="/login">
+
+  @if (!isHome() && nextRace.race(); as race) {
+    @if (nextRace.countdown(); as cd) {
+      <a routerLink="/" class="header-race" [attr.aria-label]="'Next race: ' + race.name">
+        <span class="header-race__name">{{ race.name }}</span>
+        @if (cd.started) {
+          <span class="header-race__live">● Live</span>
+        } @else {
+          <span class="header-race__time" role="timer" aria-live="off">
+            @if (cd.days > 0) {
+              {{ cd.days }}d
+            }
+            {{ pad(cd.hours) }}:{{ pad(cd.minutes) }}:{{ pad(cd.seconds) }}
+          </span>
+        }
+      </a>
+    }
+  }
+
+  <a routerLink="/login" class="header__login">
     <img src="user-icon.svg" alt="Login" class="login" />
   </a>
 </header>

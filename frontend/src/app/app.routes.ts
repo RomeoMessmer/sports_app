@@ -18,4 +18,8 @@ export const routes: Routes = [
     path: 'rules',
     loadComponent: () => import('./pages/rules/rules').then((m) => m.Rules),
   },
+  {
+    path: 'groups',
+    loadComponent: () => import('./pages/groups/groups').then((m) => m.Groups),
+  },
 ];

@@ -1,5 +1,6 @@
 :host {
     display: block;
+    height: 100%;
   }
   
   .next-race {
@@ -14,6 +15,10 @@
     margin: 0 auto;
     text-align: center;
     box-sizing: border-box;
+    height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   }
   
   .next-race__eyebrow {
