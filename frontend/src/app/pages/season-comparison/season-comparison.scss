@@ -1,0 +1,396 @@
+@use 'sass:list';
+@use '../../../styles/surface' as *;
+
+$accent: #d7263d;
+$muted: #5f5f6b;
+$border: #e5e7eb;
+$soft: #f6f6f4;
+
+// Statusfarben: Hintergrund der Zeile, Text/Badge, Akzent
+$status: (
+  hit: (#e7f6ec, #1d7a3e, #2fa84f),
+  position: (#fff6e0, #8a5a00, #f0b400),
+  points: (#e8f0fd, #1f4e9c, #3b7ddd),
+);
+
+.season {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  @include surface;
+  padding: 20px 24px;
+  min-width: 0;
+}
+
+h1 {
+  margin: 2px 0 4px;
+  font-size: 1.6rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+.muted {
+  margin: 0;
+  color: $muted;
+}
+
+.strong {
+  font-weight: 800;
+}
+
+.state {
+  text-align: center;
+  color: $muted;
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn--ghost {
+  border: 1px solid $border;
+  background: white;
+  color: inherit;
+
+  &:hover {
+    background: $soft;
+  }
+}
+
+// ------------------------------------------------------------------ Kopf
+
+.season__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+// ------------------------------------------------------------------ Spielerwahl
+
+.users {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.users__arrow {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid $border;
+  border-radius: 50%;
+  background: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.users__list {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.user-chip {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border: 1px solid $border;
+  border-radius: 999px;
+  background: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  small {
+    font-weight: 400;
+    opacity: 0.75;
+  }
+
+  &:hover {
+    background: $soft;
+  }
+
+  &.active {
+    border-color: $accent;
+    background: $accent;
+    color: white;
+  }
+}
+
+// ------------------------------------------------------------------ Zusammenfassung
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 600px) {
+    gap: 8px;
+  }
+}
+
+.stat {
+  @include surface;
+  display: grid;
+  gap: 2px;
+  padding: 16px 20px;
+  border-left: 5px solid var(--status-accent);
+
+  strong {
+    font-size: 1.8rem;
+    line-height: 1;
+    color: var(--status-fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    font-weight: 700;
+  }
+
+  small {
+    color: $muted;
+  }
+
+  @media (max-width: 600px) {
+    padding: 12px;
+    border-left-width: 4px;
+
+    strong {
+      font-size: 1.4rem;
+    }
+
+    span {
+      font-size: 0.8rem;
+      line-height: 1.2;
+    }
+
+    small {
+      display: none;
+    }
+  }
+}
+
+// ------------------------------------------------------------------ Tabelle
+
+.table-card {
+  padding: 8px 8px 12px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.compare {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+
+  th {
+    padding: 10px 10px 8px;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $muted;
+    border-bottom: 1px solid $border;
+  }
+
+  .compare__groups th {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .group {
+    font-size: 0.8rem;
+    color: #16161a;
+    letter-spacing: 0.08em;
+  }
+
+  .group--user {
+    color: $accent;
+    border-left: 2px solid $border;
+  }
+
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid $border;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  .pos {
+    width: 40px;
+    font-weight: 800;
+    color: $muted;
+    text-align: center;
+  }
+
+  .divider {
+    border-left: 2px solid $border;
+  }
+
+  .status-col {
+    width: 1%;
+    white-space: nowrap;
+  }
+}
+
+// Fahrerzelle mit Teamfarbe
+.driver {
+  position: relative;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 4px 0 0 var(--team-color, #{$border});
+
+  &.focus {
+    outline: 2px solid #16161a;
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+}
+
+.driver__code {
+  display: inline-block;
+  min-width: 38px;
+  margin: 0 6px 0 4px;
+  font-weight: 800;
+}
+
+.driver__name {
+  color: $muted;
+  font-size: 0.85rem;
+
+  @media (max-width: 800px) {
+    display: none;
+  }
+}
+
+.driver__real {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: $muted;
+}
+
+.diff {
+  color: $muted;
+  font-size: 0.85rem;
+
+  &.diff--ok {
+    color: var(--status-fg);
+    font-weight: 700;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--status-accent);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+// Zeilen nach Status einfärben – nur die Spalten des Users,
+// damit die echte WM neutral bleibt
+@each $name, $colors in $status {
+  [data-status='#{$name}'] {
+    --status-bg: #{list.nth($colors, 1)};
+    --status-fg: #{list.nth($colors, 2)};
+    --status-accent: #{list.nth($colors, 3)};
+  }
+
+  .compare tr[data-status='#{$name}'] {
+    td.divider,
+    td.divider ~ td {
+      background: var(--status-bg);
+    }
+
+    td.pos {
+      color: var(--status-fg);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ Legende
+
+.legend {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 20px;
+  list-style: none;
+  font-size: 0.9rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.legend__swatch {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--status-bg);
+  border: 2px solid var(--status-accent);
+}
+
+.legend__hint {
+  color: $muted;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,484 @@
+@use '../../../styles/surface' as *;
+
+$accent: #d7263d;
+$muted: #5f5f6b;
+$border: #e5e7eb;
+$soft: #f6f6f4;
+
+.bet {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 120px; // unten Platz für die Leiste
+}
+
+.bet__header {
+  text-align: center;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 4px 0;
+  }
+}
+
+.bet__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+.muted {
+  color: $muted;
+  margin: 0;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.bet__grid {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+
+  @media (min-width: 900px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bet__side {
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  @include surface;
+  padding: 20px 24px;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+  }
+}
+
+.card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  color: $muted;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+// Top-10-Plätze
+.slots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+
+  &:first-of-type {
+    margin-top: 16px;
+  }
+
+  & + & {
+    margin-top: 6px;
+  }
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+.slot--filled {
+  background: white;
+  border: 1px solid $border;
+  cursor: grab;
+}
+
+.slot--empty {
+  border: 1px dashed $border;
+}
+
+.slot--placeholder {
+  height: 44px;
+  background: $soft;
+  border: 1px dashed $accent;
+}
+
+.slot__pos {
+  width: 32px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: $muted;
+}
+
+.slot__handle {
+  color: #b5b5bd;
+  letter-spacing: -2px;
+  cursor: grab;
+}
+
+.slot__code {
+  font-weight: 800;
+}
+
+.slot__name {
+  color: $muted;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot__remove {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: $soft;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+// Während des Ziehens
+.cdk-drag-preview {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+}
+
+.cdk-drag-animating,
+.slots.cdk-drop-list-dragging .slot--filled:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}
+
+// Fahrerauswahl
+.pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pool__driver {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border: 1px solid var(--team-color, #{$border});
+  border-radius: 10px;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+
+  small {
+    color: $muted;
+    font-size: 0.72rem;
+  }
+
+  &:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--team-color, #{$accent}); // Rahmen wirkt doppelt so dick
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+// Auswahlfelder
+.field {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+
+  span {
+    font-weight: 600;
+  }
+
+  select {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: white;
+    font: inherit;
+  }
+}
+
+.slot--filled {
+    border: 1px solid $border;
+    border-left: 4px solid var(--team-color, #{$border}); // Farbstreifen links, wie in TV-Grafiken
+  }
+
+// Leiste unten
+.submit-bar {
+  @include surface;
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(1068px, calc(100% - 32px));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px 12px 24px;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.9rem;
+  color: $muted;
+
+  .done {
+    color: #1d7a3e;
+    font-weight: 700;
+  }
+}
+
+.btn-primary {
+  flex-shrink: 0;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 999px;
+  background: $accent;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+// Reifenfarben
+$tyre-colors: (
+  S: #e10600,
+  M: #f5c400,
+  H: #9a9aa3,
+  I: #2fa84f,
+  W: #1e6fd9,
+);
+
+@each $code, $color in $tyre-colors {
+  .tyre--#{$code} {
+    --tyre: #{$color};
+  }
+}
+
+.tyre__ring {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1d1d22;
+  border: 5px solid var(--tyre);
+  color: var(--tyre);
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+// Auswahl
+.tyre-palette {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tyre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: grab;
+
+  small {
+    font-size: 0.72rem;
+    color: $muted;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.tyre--ghost {
+  opacity: 0.5;
+}
+
+// Strategie-Leiste
+.strategy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  min-height: 72px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px dashed $border;
+  border-radius: 12px;
+  background: $soft;
+  transition: border-color 0.2s ease;
+
+  &.cdk-drop-list-receiving,
+  &.cdk-drop-list-dragging {
+    border-color: $accent;
+  }
+}
+
+.strategy__empty {
+  width: 100%;
+  text-align: center;
+}
+
+.stint {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: white;
+  border: 1px solid $border;
+  border-radius: 999px;
+  cursor: grab;
+
+  // Pfeil zwischen den Stints
+  & + &::before {
+    content: '→';
+    position: absolute;
+    left: -16px;
+    color: $muted;
+    font-size: 0.85rem;
+  }
+
+  .tyre__ring {
+    width: 32px;
+    height: 32px;
+    border-width: 4px;
+    font-size: 0.8rem;
+  }
+}
+
+.stint__nr {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: $muted;
+}
+
+.stint__remove {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: $soft;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.strategy__summary {
+  margin: 10px 0 0;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+// Umschalter Sprint / Race
+.mode-switch {
+    display: flex;
+    width: fit-content;
+    margin: -8px auto 24px;
+    padding: 4px;
+    background: $soft;
+    border-radius: 999px;
+  
+    button {
+      padding: 8px 24px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: $muted;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+  
+      &.active {
+        background: white;
+        color: $accent;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+  
+  // Sprint-Chips
+  .chips {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  
+  .chip-row {
+    display: grid;
+    grid-template-columns: 56px 90px 1fr;
+    gap: 8px;
+    align-items: center;
+  
+    select {
+      height: 42px;
+      padding: 0 10px;
+      border: 1px solid $border;
+      border-radius: 10px;
+      background: white;
+      font: inherit;
+      min-width: 0;
+    }
+  }
+  
+  .chip-row__weight {
+    display: grid;
+    place-items: center;
+    height: 42px;
+    border-radius: 10px;
+    background: $accent;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1;
+  
+    small {
+      font-size: 0.6rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+  }

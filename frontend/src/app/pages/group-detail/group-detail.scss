@@ -1,0 +1,424 @@
+@use '../../../styles/surface' as *;
+
+$accent: #d7263d;
+$muted: #5f5f6b;
+$border: #e5e7eb;
+$soft: #f6f6f4;
+$hit-bg: #e7f6ec;
+$hit-fg: #1d7a3e;
+
+// --------------------------------------------------------------------------
+// Grundgerüst
+// --------------------------------------------------------------------------
+
+.group-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  @include surface;
+  padding: 20px 24px;
+  min-width: 0; // verhindert, dass breiter Inhalt das Grid sprengt
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+
+.muted {
+  color: $muted;
+  margin: 4px 0 0;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.strong {
+  font-weight: 800;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+// --------------------------------------------------------------------------
+// Buttons
+// --------------------------------------------------------------------------
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn--primary {
+  border: none;
+  background: $accent;
+  color: white;
+}
+
+.btn--ghost {
+  border: 1px solid $border;
+  background: white;
+  color: inherit;
+
+  &:hover {
+    background: $soft;
+  }
+}
+
+// --------------------------------------------------------------------------
+// Kopf
+// --------------------------------------------------------------------------
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+// --------------------------------------------------------------------------
+// Layout: oben Rennen + Tabelle, unten Tipps über volle Breite
+// --------------------------------------------------------------------------
+
+.group-grid {
+  display: grid;
+  gap: 20px;
+
+  @media (min-width: 900px) {
+    grid-template-columns: 3fr 2fr;
+    grid-template-areas:
+      'next table'
+      'last last';
+  }
+}
+
+@media (min-width: 900px) {
+  .next-card {
+    grid-area: next;
+  }
+
+  .last-card {
+    grid-area: last;
+  }
+
+  .standings {
+    grid-area: table;
+    contain: size; // Tabelle bestimmt nicht die Zeilenhöhe → so hoch wie "Nächstes Rennen"
+    min-height: 280px; // Untergrenze, falls die Rennbox fehlt
+  }
+}
+
+// --------------------------------------------------------------------------
+// Nächstes Rennen + eigener Tipp
+// --------------------------------------------------------------------------
+
+.my-bet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0 16px;
+  padding: 16px;
+  background: $soft;
+  border-radius: 12px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.podium {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podium__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 8px 10px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid $border;
+}
+
+.podium__slot--1 {
+  border-color: $accent;
+}
+
+.podium__pos {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: $muted;
+}
+
+.podium__driver {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+// Wer hat getippt
+.bet-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: $soft;
+  color: $muted;
+}
+
+.chip--done {
+  background: $hit-bg;
+  color: $hit-fg;
+}
+
+// --------------------------------------------------------------------------
+// Tabelle
+// --------------------------------------------------------------------------
+
+.standings {
+  display: flex;
+  flex-direction: column;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    position: sticky; // Spaltenköpfe bleiben beim Scrollen stehen
+    top: 0;
+    z-index: 1;
+    padding: 8px 6px;
+    background: white;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $muted;
+    border-bottom: 1px solid $border;
+  }
+
+  td {
+    padding: 10px 6px;
+    border-bottom: 1px solid $border;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .rank {
+    width: 32px;
+    font-weight: 800;
+    color: $muted;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.standings__scroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+  overflow-y: auto;
+
+  @media (max-width: 899px) {
+    max-height: 360px; // auf dem Handy feste Höhe, dann scrollen
+  }
+}
+
+// --------------------------------------------------------------------------
+// Tippeinsicht
+// --------------------------------------------------------------------------
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.race-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid $border;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+.result-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid $border;
+}
+
+.result-row__label {
+  width: 80px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $muted;
+}
+
+.result-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid $border;
+
+  > span {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  small {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: $muted;
+  }
+}
+
+.tag {
+  display: inline-block;
+  min-width: 42px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: $soft;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tag--result {
+  background: #16161a;
+  color: white;
+}
+
+.tag--hit {
+  background: $hit-bg;
+  color: $hit-fg;
+}
+
+.bets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    display: grid;
+    grid-template-columns: 90px max-content 52px 52px max-content 48px;
+    column-gap: 8px;
+  }
+  
+  .bets__row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 8px 6px;
+    border-radius: 8px;
+  }
+
+.bets__row--head {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $muted;
+  text-align: center;
+}
+
+.bets__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bets__picks {
+  display: flex;
+  gap: 6px;
+}
+
+.bets__points {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+// --------------------------------------------------------------------------
+// Eigene Zeile hervorheben
+// --------------------------------------------------------------------------
+
+.is-me {
+  background: rgba(215, 38, 61, 0.07);
+
+  td:first-child,
+  .bets__name {
+    color: $accent;
+  }
+}

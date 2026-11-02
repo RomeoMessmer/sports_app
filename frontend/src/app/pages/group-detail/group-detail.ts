@@ -1,0 +1,83 @@
+import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { Bet, Driver, Group, GroupService } from '../../services/group-service';
+
+export interface RaceToShow {
+  round: number;
+  name: string;
+  result: string[]; // echtes Podium
+  bets: Bet[];
+}
+@Component({
+  selector: 'app-group-detail',
+  imports: [DatePipe, RouterLink],
+  templateUrl: './group-detail.html',
+  styleUrl: './group-detail.scss',
+})
+export class GroupDetailComponent {
+  readonly id = input.required({ transform: numberAttribute });
+  readonly groupService = inject(GroupService);
+  readonly currentUserId = 2; // später aus dem AuthService
+
+  readonly groupResource = rxResource({
+    params: () => this.id(),
+    stream: ({ params }) => this.groupService.getGroupData(params),
+  });
+
+  readonly group = computed(() => this.groupResource.value() ?? null);
+
+  readonly missingBets = computed(
+    () => this.group()?.nextRace?.betStatus.filter((b) => !b.hasBet).length ?? 0,
+  );
+
+  copyInvite() {
+    const group = this.group();
+    if (!group) return;
+    navigator.clipboard.writeText(`${location.origin}/groups/${group.id}/join`);
+  }
+
+  getUserById(userId: number) {
+    const group = this.group();
+    return group?.users.find((m) => m.id === userId)?.username ?? 'Unbekannt';
+  }
+
+  /** null = noch nichts ausgewählt → das letzte Rennen anzeigen */
+  readonly selectedRound = signal<number | null>(null);
+
+  readonly finishedRaces = computed(() =>
+    [...(this.group()?.lastRaces ?? [])].sort((a, b) => a.round - b.round),
+  );
+
+  readonly raceBeingShown = computed(() => {
+    const races = this.finishedRaces();
+    if (!races.length) return null;
+    const round = this.selectedRound();
+    return races.find((r) => r.round === round) ?? races[races.length - 1];
+  });
+
+  readonly hasPrevious = computed(() => {
+    const shown = this.raceBeingShown();
+    return !!shown && this.finishedRaces().some((r) => r.round < shown.round);
+  });
+
+  readonly hasNext = computed(() => {
+    const shown = this.raceBeingShown();
+    return !!shown && this.finishedRaces().some((r) => r.round > shown.round);
+  });
+
+  updateRaceBeingShown(step: 1 | -1) {
+    const races = this.finishedRaces();
+    const shown = this.raceBeingShown();
+    if (!shown) return;
+    const index = races.findIndex((r) => r.round === shown.round) + step;
+    if (index >= 0 && index < races.length) {
+      this.selectedRound.set(races[index].round);
+    }
+  }
+
+  isHit(pick: string, index: number): boolean {
+    return this.raceBeingShown()?.result?.[index] === pick;
+  }
+}

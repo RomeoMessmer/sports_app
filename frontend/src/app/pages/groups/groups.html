@@ -6,9 +6,9 @@
       <li>
         <a class="group-card" [routerLink]="['/groups', group.id]">
           <span class="group-card__name">{{ group.name }}</span>
-          @if (group.members != null) {
+          @if (group.users != null) {
             <span class="group-card__meta">
-              {{ group.members }} {{ group.members === 1 ? 'member' : 'members' }}
+              {{ group.users.length }} {{ group.users.length === 1 ? 'member' : 'members' }}
             </span>
           }
           <span class="group-card__arrow" aria-hidden="true">→</span>

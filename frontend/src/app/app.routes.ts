@@ -22,4 +22,22 @@ export const routes: Routes = [
     path: 'groups',
     loadComponent: () => import('./pages/groups/groups').then((m) => m.Groups),
   },
+  {
+    path: 'groups/new',
+    loadComponent: () => import('./pages/new-group/new-group').then((m) => m.NewGroup),
+  },
+  {
+    path: 'groups/:id',
+    loadComponent: () =>
+      import('./pages/group-detail/group-detail').then((m) => m.GroupDetailComponent),
+  },
+  {
+    path: 'groups/:id/make_guess',
+    loadComponent: () => import('./pages/make-guess/make-guess').then((m) => m.MakeGuess),
+  },
+  {
+    path: 'groups/:id/season',
+    loadComponent: () =>
+      import('./pages/season-comparison/season-comparison').then((m) => m.SeasonComparison),
+  },
 ];

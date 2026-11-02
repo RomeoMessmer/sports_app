@@ -2,11 +2,11 @@
   @if (home()?.next_race; as race) {
     <div class="next-race-container">
       <app-next-race
-        [name]="race.name"
-        [location]="race.location"
-        [country]="race.country"
-        [round]="race.round"
-        [start]="race.start"
+        [name]="nextRace.race()!.name"
+        [location]="nextRace.race()!.location!"
+        [country]="nextRace.race()!.country!"
+        [round]="nextRace.race()!.round!"
+        [start]="nextRace.getNextDeadline()?.nextDeadline!"
       />
     </div>
   }

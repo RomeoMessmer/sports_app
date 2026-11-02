@@ -4,6 +4,7 @@ import { NextRace } from '../../shared/next-race/next-race';
 import { DataService } from '../../services/data-service';
 import { ImageTile } from '../../shared/image-tile/image-tile';
 import { AuthService } from '../../services/auth-service';
+import { NextRaceService } from '../../services/next-race-service';
 
 interface Tile {
   title: string;
@@ -30,6 +31,7 @@ export class HomeComponent {
   private data = inject(DataService);
   home = toSignal(this.data.getHome());
   private readonly auth = inject(AuthService);
+  protected readonly nextRace = inject(NextRaceService);
 
   readonly tiles = computed<Tile[]>(() =>
     this.auth.isLoggedIn()
@@ -46,4 +48,8 @@ export class HomeComponent {
         ]
       : [RULES, { title: 'Sign Up', link: '/login', image: 'sign_up.jpeg' }],
   );
+
+  constructor() {
+    this.nextRace.load();
+  }
 }

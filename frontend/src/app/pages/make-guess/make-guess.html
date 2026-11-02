@@ -1,0 +1,307 @@
+<section class="bet">
+  <header class="bet__header">
+    <p class="bet__eyebrow">Your prediction</p>
+    <h1>{{ raceName() }}</h1>
+    <p class="muted">Locks on {{ deadline.toLocaleString() }}</p>
+  </header>
+  @if (race()?.sprint) {
+    <div class="mode-switch" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="mode() === 'sprint'"
+        [class.active]="mode() === 'sprint'"
+        (click)="mode.set('sprint')"
+      >
+        Sprint
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="mode() === 'race'"
+        [class.active]="mode() === 'race'"
+        (click)="mode.set('race')"
+      >
+        Race
+      </button>
+    </div>
+  }
+
+  @if (mode() === 'race') {
+    <div class="bet__grid">
+      <!-- Top 10 -->
+      <div class="card">
+        <div class="card__head">
+          <h2>Top 10</h2>
+          @if (top10().length) {
+            <button type="button" class="link-btn" (click)="reset()">Clear</button>
+          }
+        </div>
+        <p class="muted small">Tap drivers to add them. Drag to reorder.</p>
+
+        <ol class="slots" cdkDropList (cdkDropListDropped)="drop($event)">
+          @for (code of top10(); track code; let i = $index) {
+            <li class="slot slot--filled" cdkDrag [style.--team-color]="driver(code).teamColor">
+              <span class="slot__pos">P{{ i + 1 }}</span>
+              <span class="slot__handle" cdkDragHandle aria-hidden="true">⋮⋮</span>
+              <span class="slot__code">{{ code }}</span>
+              <span class="slot__name">{{ driver(code).name }}</span>
+              <button
+                type="button"
+                class="slot__remove"
+                (click)="remove(code)"
+                [attr.aria-label]="'Remove ' + driver(code).name"
+              >
+                ×
+              </button>
+              <div class="slot slot--placeholder" *cdkDragPlaceholder></div>
+            </li>
+          }
+        </ol>
+        <ol class="slots" [start]="top10().length + 1">
+          @for (pos of emptySlots(); track pos) {
+            <li class="slot slot--empty">
+              <span class="slot__pos">P{{ pos }}</span>
+              <span class="muted">—</span>
+            </li>
+          }
+        </ol>
+      </div>
+
+      <!-- Fahrerauswahl + Extras -->
+      <div class="bet__side">
+        <div class="card">
+          <h2>Drivers</h2>
+          <div class="pool">
+            @for (d of available(); track d.code) {
+              <button
+                type="button"
+                class="pool__driver"
+                [style.--team-color]="d.teamColor"
+                [disabled]="top10().length >= 10"
+                (click)="add(d.code)"
+              >
+                <strong>{{ d.code }}</strong>
+                <small>{{ d.team }}</small>
+              </button>
+            } @empty {
+              <p class="muted small">All drivers placed.</p>
+            }
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Pole & fastest lap</h2>
+
+          <label class="field">
+            <span>Polesitter</span>
+            <select [value]="pole()" (change)="onSelect('pole', $event)">
+              <option value="" disabled>Choose a driver</option>
+              @for (d of drivers(); track d.code) {
+                <option [value]="d.code">{{ d.code }} · {{ d.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Fastest lap</span>
+            <select [value]="fastestLap()" (change)="onSelect('fastestLap', $event)">
+              <option value="" disabled>Choose a driver</option>
+              @for (d of drivers(); track d.code) {
+                <option [value]="d.code">{{ d.code }} · {{ d.name }}</option>
+              }
+            </select>
+          </label>
+          <div class="card">
+            <h2>Pit strategy</h2>
+            <p class="muted small">Drag tyres into the strategy or tap them. Drag to reorder.</p>
+
+            <!-- Auswahl -->
+            <div
+              class="tyre-palette"
+              cdkDropList
+              id="tyre-palette"
+              cdkDropListOrientation="horizontal"
+              cdkDropListSortingDisabled
+              [cdkDropListConnectedTo]="['strategy-list']"
+              [cdkDropListEnterPredicate]="noDrop"
+            >
+              @for (c of compounds; track c.code) {
+                <button
+                  type="button"
+                  class="tyre tyre--{{ c.code }}"
+                  cdkDrag
+                  [cdkDragData]="c.code"
+                  [cdkDragDisabled]="strategy().length >= maxStints"
+                  [disabled]="strategy().length >= maxStints"
+                  (cdkDragEnded)="onDragEnded()"
+                  (click)="tapCompound(c.code)"
+                  [attr.aria-label]="'Add ' + c.name"
+                >
+                  <span class="tyre__ring">{{ c.code }}</span>
+                  <small>{{ c.name }}</small>
+
+                  <!-- Beim Ziehen bleibt der Reifen sichtbar in der Auswahl -->
+                  <span class="tyre tyre--{{ c.code }} tyre--ghost" *cdkDragPlaceholder>
+                    <span class="tyre__ring">{{ c.code }}</span>
+                    <small>{{ c.name }}</small>
+                  </span>
+                </button>
+              }
+            </div>
+
+            <!-- Strategie -->
+            <div
+              class="strategy"
+              cdkDropList
+              id="strategy-list"
+              cdkDropListOrientation="mixed"
+              [cdkDropListData]="strategy()"
+              (cdkDropListDropped)="dropStint($event)"
+            >
+              @for (stint of strategy(); track stint.id; let i = $index) {
+                <div class="stint" cdkDrag (cdkDragEnded)="onDragEnded()">
+                  <span class="stint__nr">{{ i + 1 }}</span>
+                  <span class="tyre__ring tyre--{{ stint.compound }}">{{ stint.compound }}</span>
+                  <button
+                    type="button"
+                    class="stint__remove"
+                    (click)="removeStint(stint.id)"
+                    [attr.aria-label]="
+                      'Remove stint ' + (i + 1) + ' (' + compoundName(stint.compound) + ')'
+                    "
+                  >
+                    ×
+                  </button>
+                </div>
+              } @empty {
+                <p class="strategy__empty muted small">Drop tyres here</p>
+              }
+            </div>
+
+            @if (strategy().length) {
+              <p class="strategy__summary">
+                <strong>{{ strategyString() }}</strong>
+                <span class="muted small"
+                  >· {{ strategy().length - 1 }}
+                  {{ strategy().length - 1 === 1 ? 'stop' : 'stops' }}</span
+                >
+              </p>
+            }
+          </div>
+          <!-- Hier kommen die Extras aus den Regeln hin -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Leiste unten mit Fortschritt + Absenden -->
+    <div class="submit-bar">
+      <div class="progress">
+        <span [class.done]="top10().length === 10">Top 10 {{ top10().length }}/10</span>
+        <span [class.done]="pole()">Pole {{ pole() ? '✓' : '–' }}</span>
+        <span [class.done]="fastestLap()">Fastest lap {{ fastestLap() ? '✓' : '–' }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="!isComplete() || saving()"
+        (click)="submit()"
+      >
+        {{ saving() ? 'Saving…' : 'Submit prediction' }}
+      </button>
+    </div>
+  } @else {
+    <div class="bet__grid">
+      <div class="card">
+        <h2>Sprint picks</h2>
+        <p class="muted small">
+          Place your 5, 4, 3, 2 and 1 point chips: pick a driver and the position you think they
+          finish. Exact hit = chip value.
+        </p>
+
+        <ul class="chips">
+          @for (pick of sprintPicks(); track pick.weight) {
+            <li class="chip-row">
+              <span class="chip-row__weight">{{ pick.weight }}<small>pts</small></span>
+
+              <select
+                [value]="pick.position ?? ''"
+                (change)="setPick(pick.weight, 'position', $event)"
+              >
+                <option value="">Pos.</option>
+                @for (pos of positions; track pos) {
+                  <option [value]="pos" [disabled]="positionTaken(pos, pick)">P{{ pos }}</option>
+                }
+              </select>
+
+              <select [value]="pick.driver" (change)="setPick(pick.weight, 'driver', $event)">
+                <option value="">Driver</option>
+                @for (d of drivers(); track d.code) {
+                  <option [value]="d.code" [disabled]="driverTaken(d.code, pick)">
+                    {{ d.code }} · {{ d.name }}
+                  </option>
+                }
+              </select>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Sprint pole & performers</h2>
+
+        <label class="field">
+          <span>Sprint polesitter</span>
+          <select [value]="sprintPole()" (change)="setValue(sprintPole, $event)">
+            <option value="" disabled>Choose a driver</option>
+            @for (d of drivers(); track d.code) {
+              <option [value]="d.code">{{ d.code }} · {{ d.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Overperformer</span>
+          <select [value]="sprintOver()" (change)="setValue(sprintOver, $event)">
+            <option value="" disabled>Choose a driver</option>
+            @for (d of drivers(); track d.code) {
+              <option [value]="d.code" [disabled]="d.code === sprintUnder()">
+                {{ d.code }} · {{ d.name }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Underperformer</span>
+          <select [value]="sprintUnder()" (change)="setValue(sprintUnder, $event)">
+            <option value="" disabled>Choose a driver</option>
+            @for (d of drivers(); track d.code) {
+              <option [value]="d.code" [disabled]="d.code === sprintOver()">
+                {{ d.code }} · {{ d.name }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <div class="progress">
+        <span [class.done]="sprintPicksDone() === 5">Chips {{ sprintPicksDone() }}/5</span>
+        <span [class.done]="sprintPole()">Pole {{ sprintPole() ? '✓' : '–' }}</span>
+        <span [class.done]="sprintOver() && sprintUnder()">
+          Performers {{ sprintOver() && sprintUnder() ? '✓' : '–' }}
+        </span>
+      </div>
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="!isSprintComplete()"
+        (click)="submitSprint()"
+      >
+        Submit sprint prediction
+      </button>
+    </div>
+  }
+</section>
