@@ -4,10 +4,10 @@
   </a>
 
   @if (!isHome() && nextRace.race(); as race) {
-    @if (nextRace.countdown(); as cd) {
+    @if (countdown(); as cd) {
       <a routerLink="/" class="header-race" [attr.aria-label]="'Next race: ' + race.name">
         <span class="header-race__name">{{ race.name }}</span>
-        @if (cd.started) {
+        @if (isLive()) {
           <span class="header-race__live">● Live</span>
         } @else {
           <span class="header-race__time" role="timer" aria-live="off">

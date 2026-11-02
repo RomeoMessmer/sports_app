@@ -1,0 +1,28 @@
+<div class="container-login">
+  <div class="login-box">
+    <h1>Neue Gruppe</h1>
+    <p class="create__intro">
+      Erstelle eine Gruppe und lade deine Freunde ein, die ganze Saison gegeneinander zu tippen.
+    </p>
+
+    <form class="login" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <input type="text" placeholder="Gruppenname" formControlName="name" autocomplete="off" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <span class="field-error">Bitte gib einen Gruppennamen ein.</span>
+      }
+
+      <input
+        type="password"
+        placeholder="Passwort (optional)"
+        formControlName="password"
+        autocomplete="new-password"
+      />
+      <span class="field-hint">Nur wer das Passwort kennt, kann beitreten.</span>
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Wird erstellt…' : 'Gruppe erstellen' }}
+      </button>
+      <a routerLink="/groups" class="cancel">Abbrechen</a>
+    </form>
+  </div>
+</div>

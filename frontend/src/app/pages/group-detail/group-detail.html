@@ -1,0 +1,157 @@
+@if (group(); as g) {
+  <div class="group-page">
+    <!-- Kopf: außerhalb des Grids, volle Breite -->
+    <header class="card group-head">
+      <div>
+        <h1>{{ g.name }}</h1>
+        <p class="muted">
+          {{ g.memberCount }} {{ g.memberCount === 1 ? 'Mitglied' : 'Mitglieder' }}
+        </p>
+      </div>
+      <button type="button" class="btn btn--ghost" (click)="copyInvite()">Einladen</button>
+    </header>
+
+    <div class="group-grid">
+      <!-- Oben links: nächstes Rennen -->
+      @if (g.nextRace; as race) {
+        <section class="card next-card">
+          <span class="eyebrow">Nächstes Rennen</span>
+          <h2>{{ race.name }}</h2>
+          <p class="muted">Tippschluss: {{ race.deadline | date: 'EEE, d. MMM · HH:mm' }}</p>
+
+          <div class="my-bet">
+            @if (race.myBet?.length) {
+              <ol class="podium">
+                @for (driver of race.myBet; track $index) {
+                  <li class="podium__slot podium__slot--{{ $index + 1 }}">
+                    <span class="podium__pos">P{{ $index + 1 }}</span>
+                    <span class="podium__driver">{{ driver }}</span>
+                  </li>
+                }
+              </ol>
+              @if (!race.locked) {
+                <a class="btn btn--ghost" [routerLink]="['/groups', g.id, 'make_guess']"
+                  >Tipp ändern</a
+                >
+              }
+            } @else if (!race.locked) {
+              <p>Du hast noch nicht getippt.</p>
+              <a class="btn btn--primary" [routerLink]="['/groups', g.id, 'make_guess']"
+                >Jetzt tippen</a
+              >
+            } @else {
+              <p class="muted">Tippschluss vorbei – kein Tipp abgegeben.</p>
+            }
+          </div>
+
+          <div class="bet-status">
+            @for (member of race.betStatus; track member.id) {
+              <span class="chip" [class.chip--done]="member.hasBet">
+                {{ member.hasBet ? '✓' : '…' }} {{ getUserById(member.id) }}
+              </span>
+            }
+          </div>
+          @if (missingBets() > 0) {
+            <p class="muted small">Noch {{ missingBets() }} offen</p>
+          }
+        </section>
+      }
+
+      <!-- Oben rechts: Tabelle -->
+      <section class="card standings">
+        <h2>Tabelle</h2>
+        <div class="standings__scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th class="num">Punkte</th>
+                <th class="num">Letztes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of g.standings; track s.user_id; let i = $index) {
+                <tr [class.is-me]="s.user_id === currentUserId">
+                  <td class="rank">{{ i + 1 }}</td>
+                  <td>{{ s.username }}</td>
+                  <td class="num strong">{{ s.points }}</td>
+                  <td class="num muted">+{{ s.last_race_points }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Unten, volle Breite: Tipps -->
+      @if (raceBeingShown(); as last) {
+        <section class="card last-card">
+          <div class="section-head">
+            <h2>Tipps</h2>
+            <div class="race-switch">
+              <button
+                type="button"
+                aria-label="Vorheriges Rennen"
+                [disabled]="!hasPrevious()"
+                (click)="updateRaceBeingShown(-1)"
+              >
+                ‹
+              </button>
+              <span>{{ last.name }}</span>
+              <button
+                type="button"
+                aria-label="Nächstes Rennen"
+                [disabled]="!hasNext()"
+                (click)="updateRaceBeingShown(1)"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+
+          <ul class="bets">
+            <li class="bets__row bets__row--head">
+              <span style="text-align: start">Name</span><span>Top 10</span><span>Pole</span
+              ><span>FL</span><span>Strategie</span><span>Pkt</span>
+            </li>
+
+            <li class="bets__row bets__row--result">
+              <span class="result-label">Ergebnis</span>
+              <span class="bets__picks">
+                @for (driver of last.result.slice(0, 10); track $index) {
+                  <span class="tag tag--result">{{ driver }}</span>
+                }
+              </span>
+              <span class="tag tag--result">{{ last.pole }}</span>
+              <span class="tag tag--result">{{ last.fastestLap }}</span>
+              <span class="strategies"></span>
+              <span></span>
+            </li>
+
+            @for (bet of last.bets; track bet.userId) {
+              <li class="bets__row" [class.is-me]="bet.userId === currentUserId">
+                <span class="bets__name">{{ getUserById(bet.userId) }}</span>
+                <span class="bets__picks">
+                  @if (bet.picks; as picks) {
+                    @for (pick of picks; track $index) {
+                      <span class="tag" [class.tag--hit]="isHit(pick, $index)">{{ pick }}</span>
+                    }
+                  } @else {
+                    <span class="muted small">kein Tipp</span>
+                  }
+                </span>
+                <span class="tag">{{ bet.pole }}</span>
+                <span class="tag">{{ bet.fastestLap }}</span>
+                <span class="tag">{{ bet.pitStrategy }}</span>
+                <span class="bets__points">+{{ bet.points ?? 0 }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+} @else if (groupResource.isLoading()) {
+  <p class="muted">Loading…</p>
+}

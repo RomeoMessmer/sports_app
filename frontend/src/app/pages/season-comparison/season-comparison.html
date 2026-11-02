@@ -1,0 +1,196 @@
+<section class="season">
+  <header class="card season__head">
+    <div>
+      <p class="eyebrow">Saisonwertung {{ data()?.season }}</p>
+      <h1>WM-Vergleich</h1>
+      <p class="muted">
+        Gleicher Platz wie in der echten WM und höchstens ±{{ tolerancePct() }} % Abweichung bei den
+        Punkten: {{ bonus() }} Bonuspunkte pro Fahrer.
+      </p>
+    </div>
+    <a class="btn btn--ghost" [routerLink]="['/groups', id()]">Zur Gruppe</a>
+  </header>
+
+  @if (comparison.isLoading() && !data()) {
+    <p class="state">Lade Tabellen…</p>
+  } @else if (comparison.error()) {
+    <p class="state">
+      Die Tabellen konnten nicht geladen werden.
+      <button type="button" class="link-btn" (click)="comparison.reload()">Erneut versuchen</button>
+    </p>
+  } @else if (data()) {
+    <!-- Spieler wählen -->
+    <nav class="card users" aria-label="Spieler auswählen">
+      <button
+        type="button"
+        class="users__arrow"
+        aria-label="Vorheriger Spieler"
+        [disabled]="users().length < 2"
+        (click)="step(-1)"
+      >
+        ‹
+      </button>
+
+      <div class="users__list" role="tablist">
+        @for (u of users(); track u.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="user-chip"
+            [class.active]="i === selectedIndex()"
+            [attr.aria-selected]="i === selectedIndex()"
+            (click)="select(i)"
+          >
+            {{ u.username }}
+            @if (u.id === currentUserId()) {
+              <small>(du)</small>
+            }
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="users__arrow"
+        aria-label="Nächster Spieler"
+        [disabled]="users().length < 2"
+        (click)="step(1)"
+      >
+        ›
+      </button>
+    </nav>
+
+    @if (selectedUser(); as user) {
+      <!-- Zusammenfassung -->
+      <div class="summary">
+        <div class="stat" data-status="hit">
+          <strong>{{ summary().hit }}</strong>
+          <span>Treffer</span>
+          <small>+{{ summary().bonus }} Punkte</small>
+        </div>
+        <div class="stat" data-status="position">
+          <strong>{{ summary().position }}</strong>
+          <span>Platz richtig</span>
+          <small>Punkte daneben</small>
+        </div>
+        <div class="stat" data-status="points">
+          <strong>{{ summary().points }}</strong>
+          <span>Punkte im Fenster</span>
+          <small>Platz falsch</small>
+        </div>
+      </div>
+
+      <!-- Tabellen nebeneinander -->
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="compare">
+            <thead>
+              <tr class="compare__groups">
+                <th rowspan="2" class="pos">#</th>
+                <th colspan="2" class="group group--real">Echte WM</th>
+                <th colspan="3" class="group group--user">{{ user.username }}</th>
+                <th rowspan="2" class="status-col">Status</th>
+              </tr>
+              <tr>
+                <th>Fahrer</th>
+                <th class="num">Pkt</th>
+                <th class="divider">Fahrer</th>
+                <th class="num">Pkt</th>
+                <th class="num" title="Abweichung von den echten Punkten dieses Fahrers">Abw.</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (row of rows(); track row.position) {
+                <tr [attr.data-status]="row.user?.status ?? 'none'">
+                  <td class="pos">{{ row.position }}</td>
+
+                  <!-- Echte WM -->
+                  @if (row.real; as r) {
+                    <td
+                      class="driver"
+                      [class.focus]="focusDriver() === r.driver"
+                      [style.--team-color]="r.teamColor"
+                      (click)="toggleFocus(r.driver)"
+                    >
+                      <span class="driver__code">{{ r.code }}</span>
+                      <span class="driver__name">{{ r.name }}</span>
+                    </td>
+                    <td class="num">{{ r.points }}</td>
+                  } @else {
+                    <td></td>
+                    <td></td>
+                  }
+
+                  <!-- Tabelle des Users -->
+                  @if (row.user; as u) {
+                    <td
+                      class="driver divider"
+                      [class.focus]="focusDriver() === u.driver"
+                      [style.--team-color]="u.teamColor"
+                      (click)="toggleFocus(u.driver)"
+                    >
+                      <span class="driver__code">{{ u.code }}</span>
+                      <span class="driver__name">{{ u.name }}</span>
+                      @if (u.realPosition && u.realPosition !== u.position) {
+                        <span class="driver__real" title="Platz in der echten WM"
+                          >P{{ u.realPosition }}</span
+                        >
+                      }
+                    </td>
+                    <td class="num strong">{{ u.points }}</td>
+                    <td
+                      class="num diff"
+                      [class.diff--ok]="u.status === 'hit' || u.status === 'points'"
+                      [attr.title]="
+                        u.realPoints !== null ? 'Echt: ' + u.realPoints + ' Punkte' : null
+                      "
+                    >
+                      {{ formatDiff(u.diffPct) }}
+                    </td>
+                    <td class="status-col">
+                      @if (u.status !== 'none') {
+                        <span class="badge">
+                          {{ statusLabel[u.status] }}
+                          @if (u.status === 'hit') {
+                            +{{ bonus() }}
+                          }
+                        </span>
+                      }
+                    </td>
+                  } @else {
+                    <td class="divider"></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Legende -->
+      <ul class="card legend">
+        <li data-status="hit">
+          <span class="legend__swatch"></span>
+          Richtiger Platz und Punkte im ±{{ tolerancePct() }} %-Fenster – gibt {{ bonus() }} Punkte
+        </li>
+        <li data-status="position">
+          <span class="legend__swatch"></span>
+          Richtiger Platz, aber zu viele oder zu wenige Punkte – keine Punkte
+        </li>
+        <li data-status="points">
+          <span class="legend__swatch"></span>
+          Punkte im Fenster, aber falscher Platz – keine Punkte
+        </li>
+        <li class="legend__hint">
+          Tipp: Fahrer anklicken, um ihn in beiden Tabellen zu markieren.
+        </li>
+      </ul>
+    } @else {
+      <p class="state">In dieser Gruppe gibt es noch keine Spieler.</p>
+    }
+  }
+</section>

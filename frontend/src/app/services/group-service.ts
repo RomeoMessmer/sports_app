@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
+import { RacePrediction } from '../pages/make-guess/make-guess';
 
 export interface User {
   id: number;
@@ -10,16 +11,81 @@ export interface User {
 export interface Group {
   id: number;
   name: string;
-  members: number;
-  standings: string;
-  user_standings: string;
-  currentSeason: number;
-  currentRace: number;
+  memberCount: number;
+  nextRace: {
+    round: number;
+    name: string;
+    deadline: string; // ISO
+    locked: boolean;
+    myBet: string[] | null;
+    betStatus: { id: number; hasBet: boolean }[]; // vor Tippschluss: nur wer getippt hat
+  } | null;
+  lastRaces:
+    | {
+        round: number;
+        name: string;
+        pole: string;
+        fastestLap: string;
+        result: string[]; // echtes Podium
+        bets: Bet[];
+      }[]
+    | null;
+  standings: Standing[];
   users: User[];
+}
+
+export interface Bet {
+  userId: number;
+  name: string;
+  fastestLap: string;
+  pole: string;
+  pitStrategy: string;
+  picks: string[] | null; // null = nicht getippt
+  points?: number;
+}
+
+export interface Standing {
+  user_id: number;
+  username: string;
+  points: number;
+  last_race_points: number;
+}
+
+export interface LastRace {
+  name: string;
+  result: string[]; // echtes Podium
+  bets: RacePrediction[];
+}
+export interface UpcomingRace {
+  name: string;
+  deadline: string; // ISO
+  locked: boolean;
+  myBet: RacePrediction | null;
+  betStatus: { name: string; hasBet: boolean }[];
 }
 
 export interface GroupData {
   groups: Group[];
+}
+export interface Driver {
+  id: number;
+  name: string;
+  number: number;
+  headshot_url: string;
+  code: string;
+  team: string;
+  teamColor: string;
+}
+export interface DriverData {
+  drivers: Driver[];
+}
+
+export interface SeasonComparisonData {
+  season: number;
+  bonus: number; // Bonuspunkte pro Treffer
+  tolerance: number; // 0.1 = ±10 %
+  real: Record<string, number>; // {"1": 390, "81": 366, ...}
+  users: { id: number; username: string; standings: Record<string, number> }[];
 }
 
 @Injectable({
@@ -30,5 +96,45 @@ export class GroupService {
   private api = '/api/groups';
   getUserGroups(): Observable<GroupData> {
     return this.http.get<GroupData>(`${this.api}/get_users_groups`, { withCredentials: true });
+  }
+
+  createGroup(name: string, password?: string): Observable<Group> {
+    return this.http.post<Group>(
+      `${this.api}/new_group`,
+      { name, password },
+      { withCredentials: true },
+    );
+  }
+
+  getGroupData(groupId: number): Observable<Group> {
+    return this.http.get<Group>(`${this.api}/get_group_data`, {
+      params: { group_id: groupId },
+      withCredentials: true,
+    });
+  }
+
+  getDrivers(): Observable<DriverData> {
+    return this.http.get<DriverData>(`${this.api}/get_drivers`, { withCredentials: true });
+  }
+
+  postGuess(racePrediction: RacePrediction): Observable<number> {
+    return this.http.post<number>(
+      `${this.api}/post_guess`,
+      { racePrediction },
+      { withCredentials: true },
+    );
+  }
+
+  getGuess(raceId: number, groupId: number): Observable<RacePrediction | null> {
+    return this.http
+      .get<{ guess: RacePrediction | null }>(`${this.api}/get_guess`, {
+        params: { race_id: raceId, group_id: groupId },
+        withCredentials: true,
+      })
+      .pipe(map((res) => res.guess));
+  }
+
+  getSeasonComparison(groupId: number): Observable<SeasonComparisonData> {
+    return this.http.get<SeasonComparisonData>(`${this.api}/${groupId}/season_comparison`);
   }
 }
