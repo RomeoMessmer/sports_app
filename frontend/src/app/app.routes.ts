@@ -40,4 +40,8 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/season-comparison/season-comparison').then((m) => m.SeasonComparison),
   },
+  {
+    path: 'all_groups',
+    loadComponent: () => import('./pages/join-group/join-group').then((m) => m.JoinGroup),
+  },
 ];

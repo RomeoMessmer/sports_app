@@ -37,7 +37,7 @@ export class HomeComponent {
     this.auth.isLoggedIn()
       ? [
           { title: 'My Groups', link: '/groups', image: 'groups.jpeg' },
-          { title: 'New Group', link: '/groups/new', image: 'new_groups.jpeg' },
+          { title: 'Join a Group', link: '/all_groups', image: 'new_groups.jpeg' },
           RULES,
           {
             title: 'Worldwide Standings',

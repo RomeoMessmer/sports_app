@@ -8,6 +8,13 @@ export interface User {
   username: string;
 }
 
+export interface GroupInfo {
+  id: number;
+  name: string;
+  members: number;
+  password?: string;
+}
+
 export interface Group {
   id: number;
   name: string;
@@ -136,5 +143,19 @@ export class GroupService {
 
   getSeasonComparison(groupId: number): Observable<SeasonComparisonData> {
     return this.http.get<SeasonComparisonData>(`${this.api}/${groupId}/season_comparison`);
+  }
+
+  getAllGroups(): Observable<GroupInfo[]> {
+    return this.http
+      .get<{ groups: GroupInfo[] }>(`${this.api}/all_groups`)
+      .pipe(map((res) => res.groups));
+  }
+
+  joinGroup(groupId: number, password?: string): Observable<Group> {
+    return this.http.post<Group>(
+      `${this.api}/join_group`,
+      { groupId: groupId, password },
+      { withCredentials: true },
+    );
   }
 }

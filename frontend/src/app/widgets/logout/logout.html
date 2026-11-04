@@ -1,0 +1,18 @@
+<dialog
+  #dialog
+  class="error-dialog"
+  aria-labelledby="error-title"
+  (close)="onClose()"
+  (click)="onBackdropClick($event)"
+>
+  <div class="content">
+    <img src="logout.svg" alt="Login" class="icon" />
+
+    <h2 id="error-title">Are you sure you want to logout?</h2>
+
+    <div class="actions">
+      <button type="button" class="primary" (click)="onAccept()" autofocus>Logout</button>
+      <button type="button" class="secondary" (click)="close()" autofocus>Close</button>
+    </div>
+  </div>
+</dialog>
