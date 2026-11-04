@@ -3,6 +3,9 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { NextRaceService } from '../../services/next-race-service';
+import { AuthService } from '../../services/auth-service';
+import { RequestGroup } from '../../widgets/request-group/request-group';
+import { Logout } from '../../widgets/logout/logout';
 
 interface Countdown {
   days: number;
@@ -13,14 +16,16 @@ interface Countdown {
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink],
+  imports: [RouterLink, Logout],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
 export class Header {
   private readonly router = inject(Router);
   protected readonly nextRace = inject(NextRaceService);
+  protected readonly auth = inject(AuthService);
   private now = signal(Date.now());
+  readonly selected = signal<true | false>(false);
 
   startDate = computed(() => new Date(this.nextRace.getNextDeadline()?.nextDeadline!));
 

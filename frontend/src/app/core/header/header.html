@@ -20,8 +20,17 @@
       </a>
     }
   }
-
-  <a routerLink="/login" class="header__login">
-    <img src="user-icon.svg" alt="Login" class="login" />
-  </a>
+  @if (auth.isLoggedIn()) {
+    <a class="header__login" (click)="selected.set(true)">
+      <img src="logout.svg" alt="Login" class="login" />
+    </a>
+  } @else {
+    <a routerLink="/login" class="header__login">
+      <img src="user-icon.svg" alt="Logout" class="login" />
+    </a>
+  }
 </header>
+
+@if (selected()) {
+  <logout-widget (closed)="selected.set(false)"></logout-widget>
+}

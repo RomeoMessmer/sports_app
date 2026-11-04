@@ -71,6 +71,8 @@ h2 {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-block;
+  text-decoration: none;
 }
 
 .btn--primary {
@@ -422,3 +424,19 @@ h2 {
     color: $accent;
   }
 }
+
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  
+    h2 {
+      margin: 0;
+    }
+  }
+  
+  .btn--small {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }

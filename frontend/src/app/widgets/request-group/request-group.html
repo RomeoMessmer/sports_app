@@ -1,0 +1,21 @@
+<dialog
+  #dialog
+  class="error-dialog"
+  aria-labelledby="error-title"
+  (close)="onClose()"
+  (click)="onBackdropClick($event)"
+>
+  <div class="content">
+    <img src="user-join.svg" alt="Login" class="icon" />
+
+    <h2 id="error-title">Do you want to join the group: {{ group_name() }}?</h2>
+
+    <div class="actions">
+      @if (has_password()) {
+        <input type="password" placeholder="Password" formControlName="password" />
+      }
+      <button type="button" class="primary" (click)="onAccept()" autofocus>Join</button>
+      <button type="button" class="secondary" (click)="close()" autofocus>Close</button>
+    </div>
+  </div>
+</dialog>

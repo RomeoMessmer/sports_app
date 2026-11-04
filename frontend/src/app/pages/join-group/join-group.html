@@ -1,0 +1,30 @@
+<section class="groups">
+  <h1 class="groups__title">Join a Group</h1>
+  <ul class="groups__list">
+    @for (group of groups(); track group.id) {
+      <li>
+        <button type="button" class="group-card" (click)="selected.set(group)">
+          <span class="group-card__name">{{ group.name }}</span>
+          <span class="group-card__meta">
+            {{ group.members }} {{ group.members === 1 ? 'member' : 'members' }}
+            @if (group.password) {
+              · 🔒
+            }
+          </span>
+          <span class="group-card__arrow" aria-hidden="true">→</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="groups__state">There are no groups for you to join</li>
+    }
+  </ul>
+</section>
+
+@if (selected(); as g) {
+  <app-request-group
+    [group_id]="g.id"
+    [has_password]="selected()!.password == 'True' ? true : false"
+    [group_name]="g.name"
+    (closed)="selected.set(null)"
+  />
+}

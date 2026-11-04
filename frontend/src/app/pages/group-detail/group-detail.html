@@ -59,7 +59,12 @@
 
       <!-- Oben rechts: Tabelle -->
       <section class="card standings">
-        <h2>Tabelle</h2>
+        <div class="card-head">
+          <h2>Tabelle</h2>
+          <a class="btn btn--ghost btn--small" [routerLink]="['/groups', g.id, 'season']">
+            WM-Vergleich →
+          </a>
+        </div>
         <div class="standings__scroll">
           <table>
             <thead>
