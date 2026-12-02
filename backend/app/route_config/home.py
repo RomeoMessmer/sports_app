@@ -1,10 +1,10 @@
 from datetime import timezone
 
 from flask import Blueprint
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required
 
 from app.database import db
-from app.models import Track, Season, User
+from app.models import Track, Season
 
 home_bp = Blueprint("home", __name__, url_prefix="/home")
 
@@ -20,6 +20,11 @@ def serialize_race(race):
         "country": track.country,
         "round": race.round,
         "start": race.deadline_race.replace(tzinfo=timezone.utc).isoformat(),
+        "sprint": race.is_sprint,
+        "deadlineSprintQuali": race.deadline_sprint_quali.replace(tzinfo=timezone.utc).isoformat() if race.deadline_sprint_quali else None,
+        "deadlineSprint": race.deadline_sprint.replace(tzinfo=timezone.utc).isoformat() if race.deadline_sprint else None,
+        "deadlineQuali": race.deadline_quali.replace(tzinfo=timezone.utc).isoformat(),
+        "deadlineRace": race.deadline_race.replace(tzinfo=timezone.utc).isoformat(),
     }
 
 
