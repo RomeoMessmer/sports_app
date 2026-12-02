@@ -21,19 +21,21 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { NextRaceService } from '../../services/next-race-service';
 import { AuthService } from '../../services/auth-service';
+import { ErrorService } from '../../services/error-service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 type Mode = 'race' | 'sprint';
 
 export interface RacePrediction {
   raceId: number;
   groupId: number;
-  sprint: {
+  sprint?: {
     pole: string; // Fahrer-Code
     overperformer: string; // Fahrer-Code
     underperformer: string; // Fahrer-Code
     picks: SprintPick[];
   };
-  race: {
+  race?: {
     top10: string[]; // Fahrer-Codes
     pole: string; // Fahrer-Code
     fastestLap: string; // Fahrer-Code
@@ -65,7 +67,6 @@ const MAX_STINTS = 6;
 })
 export class MakeGuess {
   readonly id = input.required({ transform: numberAttribute });
-  readonly deadline = new Date('2026-11-01T19:00:00Z');
 
   readonly top10 = signal<string[]>([]);
   readonly pole = signal<string>('');
@@ -73,22 +74,27 @@ export class MakeGuess {
   readonly saving = signal(false);
   readonly groupService = inject(GroupService);
   private readonly nextRaceService = inject(NextRaceService);
+  private readonly errors = inject(ErrorService);
 
   readonly race = this.nextRaceService.race;
   readonly raceName = computed(() => this.race()?.name ?? 'Loading...');
+
+  /** Tippschluss: Renn-Tipp bis zum Qualifying, Sprint-Tipp bis zum Sprint-Qualifying */
+  readonly deadline = computed(() => {
+    const race = this.race();
+    const iso = this.mode() === 'sprint' ? race?.deadlineSprintQuali : race?.deadlineQuali;
+    return iso ? new Date(iso) : null;
+  });
 
   constructor() {
     this.nextRaceService.load();
 
     effect(() => {
-      debugger;
       const guess = this.guess();
-      console.log('Tipp laden 2', guess);
       if (!guess || !this.drivers()) return; // erst wenn Tipp UND Fahrer da sind
 
       untracked(() => {
         if (guess.race) {
-          console.log('Tipp laden', guess);
           this.top10.set(guess.race.top10);
           this.pole.set(guess.race.pole);
           this.fastestLap.set(guess.race.fastestLap);
@@ -100,6 +106,7 @@ export class MakeGuess {
           this.sprintPole.set(guess.sprint.pole);
           this.sprintOver.set(guess.sprint.overperformer);
           this.sprintUnder.set(guess.sprint.underperformer);
+          if (guess.sprint.picks?.length) this.sprintPicks.set(guess.sprint.picks);
         }
       });
     });
@@ -161,10 +168,25 @@ export class MakeGuess {
     this[field].set((event.target as HTMLSelectElement).value);
   }
 
+  /** Renn-Tipp speichern */
   submit() {
     if (!this.isComplete()) return;
-    this.saving.set(true);
-    const bet: RacePrediction = {
+    this.save({
+      raceId: this.race()!.id,
+      groupId: this.id(),
+      race: {
+        top10: this.top10(),
+        pole: this.pole(),
+        fastestLap: this.fastestLap(),
+        pitStrategy: this.strategy().map((s) => s.compound),
+      },
+    });
+  }
+
+  /** Sprint-Tipp speichern – unabhängig vom Renn-Tipp, weil er früher gesperrt wird */
+  submitSprint() {
+    if (!this.isSprintComplete()) return;
+    this.save({
       raceId: this.race()!.id,
       groupId: this.id(),
       sprint: {
@@ -173,21 +195,16 @@ export class MakeGuess {
         underperformer: this.sprintUnder(),
         picks: this.sprintPicks(),
       },
-      race: {
-        top10: this.top10(),
-        pole: this.pole(),
-        fastestLap: this.fastestLap(),
-        pitStrategy: this.strategy().map((s) => s.compound),
-      },
-    };
-    this.groupService.postGuess(bet).subscribe({
-      next: () => {
-        console.log('Tipp abgegeben, Punkte:', bet);
+    });
+  }
+
+  private save(prediction: RacePrediction) {
+    this.saving.set(true);
+    this.groupService.postGuess(prediction).subscribe({
+      next: () => this.saving.set(false),
+      error: (err: HttpErrorResponse) => {
         this.saving.set(false);
-      },
-      error: (err) => {
-        console.error('Fehler beim Abgeben des Tipps:', err);
-        this.saving.set(false);
+        this.errors.show(err.error?.message ?? 'Der Tipp konnte nicht gespeichert werden.');
       },
     });
   }
@@ -250,7 +267,6 @@ export class MakeGuess {
   /** In die Auswahl darf nichts hineingezogen werden */
   readonly noDrop = () => false;
 
-  readonly isSprintWeekend = true; // später aus den Renndaten
   readonly mode = signal<Mode>('race');
 
   readonly positions = Array.from({ length: 22 }, (_, i) => i + 1);
@@ -309,19 +325,5 @@ export class MakeGuess {
 
   setValue(target: ReturnType<typeof signal<string>>, event: Event) {
     target.set((event.target as HTMLSelectElement).value);
-  }
-
-  submitSprint() {
-    if (!this.isSprintComplete()) return;
-    const payload = {
-      sprint_pole: this.sprintPole(),
-      sprint_overperformer: this.sprintOver(),
-      sprint_underperformer: this.sprintUnder(),
-      // Format wie im Backend: {"5": [position, driver], ...}
-      sprint_guesses: Object.fromEntries(
-        this.sprintPicks().map((p) => [String(p.weight), [p.position, p.driver]]),
-      ),
-    };
-    console.log('Sprint-Tipp abgeben', payload); // später: betService.submitSprint(...)
   }
 }

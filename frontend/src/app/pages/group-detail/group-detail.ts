@@ -80,4 +80,12 @@ export class GroupDetailComponent {
   isHit(pick: string, index: number): boolean {
     return this.raceBeingShown()?.result?.[index] === pick;
   }
+
+  /** Hat der eingeloggte User für das nächste Rennen schon getippt? */
+  readonly hasBet = computed(() => {
+    const userId = this.currentUserId;
+    const status = this.group()?.nextRace?.betStatus;
+    if (userId === null || !status) return false;
+    return status.some((member) => member.id === userId && member.hasBet);
+  });
 }
