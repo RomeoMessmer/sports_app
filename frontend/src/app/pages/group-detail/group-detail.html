@@ -35,7 +35,11 @@
                 >
               }
             } @else if (!race.locked) {
-              <p>Du hast noch nicht getippt.</p>
+              @if (hasBet()) {
+                <p>Du hast schon getippt</p>
+              } @else {
+                <p>Du hast noch nicht getippt.</p>
+              }
               <a class="btn btn--primary" [routerLink]="['/groups', g.id, 'make_guess']"
                 >Jetzt tippen</a
               >

@@ -2,7 +2,9 @@
   <header class="bet__header">
     <p class="bet__eyebrow">Your prediction</p>
     <h1>{{ raceName() }}</h1>
-    <p class="muted">Locks on {{ deadline.toLocaleString() }}</p>
+    @if (deadline(); as locksAt) {
+      <p class="muted">Locks on {{ locksAt.toLocaleString() }}</p>
+    }
   </header>
   @if (race()?.sprint) {
     <div class="mode-switch" role="tablist">

@@ -122,7 +122,6 @@ export class SeasonComparison {
   /** Alle Fahrer, die irgendwo vorkommen – damit beide Tabellen gleich lang sind */
   private readonly allDrivers = computed(() => {
     const keys = new Set(Object.keys(this.data()?.real ?? {}));
-    debugger;
     for (const u of this.users()) Object.keys(u.standings).forEach((k) => keys.add(k));
     return [...keys];
   });
@@ -190,7 +189,6 @@ export class SeasonComparison {
   // ------------------------------------------------------------------ Hilfen
 
   private rank(standings: Record<string, number>, drivers: string[]): Ranked[] {
-    debugger;
     return drivers
       .map((driver) => ({ driver, points: standings[driver] ?? 0 }))
       .sort((a, b) => b.points - a.points || this.code(a.driver).localeCompare(this.code(b.driver)))
