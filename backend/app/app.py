@@ -1,13 +1,16 @@
+import logging
+import os
+
+from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
+from werkzeug.exceptions import HTTPException
 
-from app.routes import register_routes
-from app.database import init_db
-from app.results import init_app
-
-from app.database import prepare_db
-from .config import Config
+from app.cli import register_cli
+from app.config import Config
+from app.database import init_db, prepare_db
+from app.results import check_for_results, init_app
 
 jwt = JWTManager()
 
@@ -24,12 +27,15 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(group_bp)
     app.register_blueprint(home_bp)
+    register_cli(app)
+
+    @app.errorhandler(HTTPException)
+    def json_error(error):
+        # abort(400, description="...") als JSON, damit das Frontend die Meldung anzeigen kann
+        return {"message": error.description}, error.code
 
     # Initialize DB
     init_db(app)
-
-    # Register route_config
-    register_routes(app)
 
     return app
 
@@ -39,9 +45,26 @@ def load_user(_jwt_header, jwt_data):
     from app.database import db
     return db.session.get(User, int(jwt_data["sub"]))
 
+def start_scheduler(app):
+    # Der Debug-Reloader startet die App zweimal – nur im eigentlichen Prozess starten
+    if app.debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        return
+
+    scheduler = BackgroundScheduler(timezone="UTC")
+
+    def job():
+        with app.app_context():
+            check_for_results()
+
+    # stündlich um :05
+    scheduler.add_job(job, "cron", minute=5, id="update-results", max_instances=1, coalesce=True)
+    scheduler.start()
+
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     app = create_app()
     with app.app_context():
         prepare_db()
+        start_scheduler(app)
         init_app()
-    app.run(debug=True, use_reloader=False)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1", use_reloader=False)

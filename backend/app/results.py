@@ -1,198 +1,200 @@
-import json
-from datetime import datetime, timezone
+"""
+Ergebnisabruf über FastF1.
 
+check_for_results() ist der einzige Weg, auf dem Ergebnisse in die Datenbank kommen:
+beim Serverstart (init_app), stündlich über den Scheduler und per CLI
+(`flask --app app.app update-results`). Ein Rennen wird erst als beendet markiert,
+wenn alle Daten geladen sind. Ergebnis, WM-Punkte und `finished` werden in einer
+Transaktion gespeichert, deshalb kann nichts doppelt gezählt werden.
+"""
+import logging
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
 
 import fastf1
+from fastf1.core import DriverResult, Session
 from fastf1.exceptions import DataNotLoadedError
-from pandas import Series
 from sqlalchemy.exc import IntegrityError
-from fastf1.core import Session, SessionResults
 
 from app.database import db
-from app.models import Season, Track, Race, Driver, DriverNumber
-from app.model_creation import create_track, create_tracks, create_season, create_new_group
+from app.models import Season, Race, Driver, DriverNumber, Team
+from app.model_creation import create_season, create_new_group
+from app.scoring import score_race
 
-"""
-Fetches the races for a new season and adds them to the database
-"""
-def start_new_season(season):
-    new_season = Season(year=season, finished=False, standings=json.dumps({}))
-    db.session.add(new_season)
-    db.session.commit()
-    schedule = fastf1.get_event_schedule(season)
-    races = schedule[['RoundNumber', 'Country', 'Location', 'EventName']].values.tolist()[1:]
-    for race in races:
-        if race[0] == 0:
-            continue
-        try:
-            new_track = Track(name=race[3], country=race[1], city=race[2])
-            db.session.add(new_track)
-            db.session.commit()
-            new_race = Race(season=new_season.id, track=new_track.id, round=race[0], finished=False)
-            db.session.add(new_race)
-            db.session.commit()
-        except IntegrityError:
-            db.session.rollback()
-            continue
-    return races
+log = logging.getLogger(__name__)
 
-"""
-Fetches results for all of the races that have happened in the season
-"""
-def get_race_results(year: Season, race: Race):
-    results_for_gp = get_sprint_results(year=year, race=race)
-    results_for_gp, session = get_race_data(year=year, race=race, results_for_gp=results_for_gp)
-    results_for_gp = get_lap_data(session, results_for_gp)
-    results_for_gp = get_quali_results(year, race, results_for_gp)
+CACHE_DIR = Path(__file__).resolve().parent.parent / "cache"
+CACHE_DIR.mkdir(exist_ok=True)
+fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
 
-    return results_for_gp
+FIRST_SEASON = 2026
+RESULT_DELAY = timedelta(hours=3)  # Rennen dauert ~2h, dann etwas Puffer
 
-def get_race_data(year: Season, race: Race, results_for_gp: dict):
-    session = fastf1.get_session(year.year, race.round, "Race")
-    session.load(telemetry=False, laps=True, weather=False)
-    add_new_drivers(session, season=year)
-    results = session.results.Points
-    results_for_gp["top10"] = [driver for driver, _ in results.head(10).items()]
-    calculate_standings(year, results)
-    return results_for_gp, session
 
-def get_quali_results(year: Season, race: Race, results_for_gp: dict):
-    if not results_for_gp["top10"]:
-        pass
-    else:
-        session = fastf1.get_session(year.year, race.round, 'Qualifying')
-        session.load(telemetry=False, laps=False, weather=False)
-        results_quali = session.results.sort_values(by='Position', ascending=True)
-        results_for_gp["pole"] = results_quali['DriverNumber'].tolist()[0]
-    return results_for_gp
+def utc_now_naive():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
-def get_sprint_results(year: Season, race: Race):
-    if not race.is_sprint:
-        return {}
+
+def init_app() -> None:
+    """Beim Serverstart: globale Gruppe und Saisons anlegen, fällige Rennen auswerten."""
+    create_new_group(name="Global Group")  # macht nichts, wenn es sie schon gibt
+
+    year = FIRST_SEASON
+    while Season.query.filter_by(year=year).first() is not None or season_published(year):
+        if Season.query.filter_by(year=year).first() is None:
+            create_season(year)
+        year += 1
+
+    done = check_for_results()
+    if done:
+        log.info("Ausgewertet: %s", ", ".join(done))
+
+
+def season_published(year: int) -> bool:
     try:
-        sprint_quali = fastf1.get_session(year.year, race.round, 'Sprint Qualifying')
-        sprint_quali.load(telemetry=False, laps=False, weather=False)
-        sprint_quali_results = sprint_quali.results.sort_values(by='Position', ascending=True)
-        sprint_quali_results = sprint_quali_results['DriverNumber'].tolist()[:1][0]
-        sprint = fastf1.get_session(year.year, race.round, 'Sprint')
-        sprint.load(telemetry=False, laps=False, weather=False)
-        sprint_results = sprint.results.sort_values(by='Position', ascending=True)
-        sprint_results = sprint_results['DriverNumber'].tolist()
-        for index, drivers_that_scored in enumerate(sprint_results):
-            if index >= 8:
-                break
-            standings = json.loads(year.standings)
-            try:
-                standings[str(drivers_that_scored)] += 8 - index
-            except KeyError:
-                standings[str(drivers_that_scored)] = 8 - index
-            year.standings = json.dumps(standings)
-        results_for_gp = {"sprint_pole": sprint_quali_results, "sprint_results": sprint_results}
-        return results_for_gp
-    except IndexError:
-        return {}
+        return not fastf1.get_event_schedule(year).empty
+    except Exception:  # Kalender (noch) nicht abrufbar
+        return False
 
-def get_lap_data(session: Session, results_for_gp=None):
-    if results_for_gp is None:
-        results_for_gp = {}
+
+def check_for_results() -> list[str]:
+    """Wertet alle fälligen Rennen aus. Kann beliebig oft aufgerufen werden."""
+    now = utc_now_naive()
+    due = (
+        Race.query.filter(
+            Race.finished.is_(False),
+            Race.deadline_race.isnot(None),
+            Race.deadline_race <= now - RESULT_DELAY,
+        )
+        .order_by(Race.season, Race.round)
+        .all()
+    )
+
+    done = []
+    for race in due:
+        season = db.session.get(Season, race.season)
+        try:
+            result = fetch_result(season, race)
+        except Exception:
+            # z. B. Daten noch nicht veröffentlicht oder F1-Login fehlgeschlagen:
+            # Rennen bleibt offen, der nächste Lauf versucht es erneut
+            db.session.rollback()
+            log.exception("Ergebnis %s Runde %s nicht abrufbar", season.year, race.round)
+            continue
+        if result is None:
+            continue
+
+        standings = dict(season.standings or {})  # neues Objekt, sonst erkennt SQLAlchemy die Änderung nicht
+        for driver, points in result["points"].items():
+            standings[driver] = standings.get(driver, 0) + points
+        season.standings = standings
+        race.result = result
+        race.finished = True
+        db.session.commit()
+
+        score_race(race)
+        done.append(f"{season.year} Runde {race.round}")
+    return done
+
+
+def fetch_result(season: Season, race: Race) -> dict | None:
+    """Lädt alle Daten eines Wochenendes. Fahrer werden als Startnummer (String) gespeichert."""
+    session = load_session(season.year, race.round, "R", laps=True)
+    if session.results is None or session.results.empty:
+        return None
+
+    add_new_drivers(session, season)
+    order = finishing_order(session)
+    fastest_lap, pit_strategies = lap_data(session)
+
+    result = {
+        "top10": order[:10],
+        "results": order,
+        "pole": winner(load_session(season.year, race.round, "Q")),
+        "fastest_lap": fastest_lap,  # None, wenn keine Rundenzeiten verfügbar sind
+        "pit_strategies": pit_strategies,
+        "points": points_by_driver(session),
+    }
+
+    if race.is_sprint:
+        sprint = load_session(season.year, race.round, "S")
+        result["sprint_results"] = finishing_order(sprint)
+        result["sprint_pole"] = winner(load_session(season.year, race.round, "SQ"))
+        for driver, points in points_by_driver(sprint).items():
+            result["points"][driver] = result["points"].get(driver, 0) + points
+
+    return result
+
+
+def load_session(year: int, round_nr: int, kind: str, laps: bool = False) -> Session:
+    session = fastf1.get_session(year, round_nr, kind)
+    session.load(laps=laps, telemetry=False, weather=False, messages=False)
+    return session
+
+
+def finishing_order(session: Session) -> list[str]:
+    return [str(n) for n in session.results.sort_values("Position")["DriverNumber"]]
+
+
+def winner(session: Session) -> str | None:
+    order = finishing_order(session)
+    return order[0] if order else None
+
+
+def points_by_driver(session: Session) -> dict[str, float]:
+    points = session.results["Points"].fillna(0)
+    return {str(n): float(p) for n, p in zip(session.results["DriverNumber"], points)}
+
+
+def lap_data(session: Session) -> tuple[str | None, list[list[str]]]:
+    """Schnellste Runde und gefahrene Strategien – beides fehlt, wenn es keine Rundendaten gibt."""
     try:
         laps = session.laps
-        valid_laps = laps[laps['LapTime'].notnull()]
-        fastest_lap = valid_laps['LapTime'].idxmin()
-        fastest_lap_driver = valid_laps.loc[fastest_lap]['DriverNumber']
-        drivers = session.drivers
-        pits = []
-        for driver in drivers:
-            d_laps = laps.pick_driver(driver)
-            strategy = d_laps['Compound'].unique().tolist()
-            if strategy not in pits and len(strategy) >= 2:
-                pits.append(strategy)
-        results_for_gp["fastest_lap"] = fastest_lap_driver
-        results_for_gp["pit_strategies"] = pits
-        return results_for_gp
     except DataNotLoadedError:
-        return results_for_gp
+        return None, []
+    fastest = laps.pick_fastest()
+    fastest_driver = str(fastest["DriverNumber"]) if fastest is not None and not fastest.empty else None
+    return fastest_driver, strategies(laps)
 
-def calculate_standings(season: Season, results: Series):
-    standings = json.loads(season.standings or "{}")
 
-    for driver, points in results.items():
-        standings[driver] = standings.get(driver, 0) + points
+def strategies(laps) -> list[list[str]]:
+    """Gefahrene Reifenfolgen, z. B. [["MEDIUM", "HARD"], ...] – ohne Duplikate."""
+    seen = set()
+    for _, driver_laps in laps.groupby("DriverNumber"):
+        stints = (
+            driver_laps.dropna(subset=["Stint", "Compound"])
+            .groupby("Stint")["Compound"].first()
+            .tolist()
+        )
+        if stints:
+            seen.add(tuple(stints))
+    return [list(s) for s in sorted(seen)]
 
-    season.standings = json.dumps(standings)
-    db.session.commit()
 
-"""
-Adds new drivers to the database
-"""
-def add_new_drivers(session: Session, season: Season):
-    for driver in session.drivers:
-        driver_to_add = session.get_driver(driver)
-        drivers_stored_general = (Driver.query.filter(Driver.name == driver_to_add.FullName).first())
-        drivers_stored_season = (DriverNumber.query.filter(DriverNumber.number == driver)).first()
-        try:
-            if drivers_stored_general is None:
-                new_driver = Driver(name=driver_to_add.FullName, headshot_url=driver_to_add.HeadshotUrl, code=driver_to_add.Abbreviation)
-                db.session.add(new_driver)
-                db.session.commit()
-                drivers_stored_general = new_driver
-            if drivers_stored_season is None:
-                new_driver_season = DriverNumber(driver=drivers_stored_general, season=season, number=driver_to_add.DriverNumber)
-                db.session.add(new_driver_season)
-                standings = json.loads(season.standings)
-                standings[str(driver)] = 0
-                season.standings = json.dumps(standings)
-        except IntegrityError:
-            db.session.rollback()
+def add_new_drivers(session: Session, season: Season) -> None:
+    """Legt Fahrer, Teams und Startnummern an, die es in dieser Saison noch nicht gibt."""
+    for number in session.drivers:
+        info = session.get_driver(number)
+        driver = Driver.query.filter_by(name=info.FullName).first()
+        entry = DriverNumber.query.filter_by(season_id=season.id, number=str(number)).first()
+        if entry is not None:
             continue
         try:
+            if driver is None:
+                driver = Driver(name=info.FullName, headshot_url=info.HeadshotUrl, code=info.Abbreviation)
+                db.session.add(driver)
+            db.session.add(DriverNumber(
+                driver=driver, season=season, number=str(info.DriverNumber), team=get_or_create_team(info),
+            ))
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            continue
+            log.warning("Fahrer %s (%s) konnte nicht angelegt werden", info.FullName, number)
 
-"""
-Puts the received standings in order
-"""
-def get_driver_standings_order(standings: dict):
-    sorted_standings = [k for k, v in sorted(standings.items(), key=lambda x: x[1], reverse=True)]
-    return sorted_standings
 
-"""
-Fetches the results of the 2024 season and onward and puts them in the DB
-"""
-def init_app():
-    year = 2026
-    seasons_left_for_calculation = True
-    create_new_group(name="Global Group", password=None, user=None)
-    while seasons_left_for_calculation:
-        if fastf1.get_event_schedule(year).empty:
-            seasons_left_for_calculation = False
-        else:
-            season = Season.query.filter(Season.year == year).first()
-            if season is None:
-                season = create_season(year)
-            elif season.standings is None:
-                season.standings = json.dumps({})
-                db.session.commit()
-
-            for race in range(season.number_of_races + 1):
-                try:
-                    new_race = Race.query.filter(Race.season == season.id, Race.round == race).first()
-                    if new_race is None or not race_finished(new_race):
-                        pass
-                    else:
-                        results_data = get_race_results(season, new_race)
-                        new_race.result = json.dumps(results_data)
-                        new_race = race_finished(new_race)
-                        db.session.add(new_race)
-                        db.session.commit()
-                except (ValueError, DataNotLoadedError):
-                    continue
-            year = year + 1
-
-def race_finished(race: Race):
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    race.finished = race.deadline_race is not None and race.deadline_race < now
-    return race
-
+def get_or_create_team(driver: DriverResult) -> Team:
+    team = Team.query.filter_by(name=driver.TeamName).first()
+    if team is None:
+        team = Team(name=driver.TeamName, team_color=driver.TeamColor)
+        db.session.add(team)
+    return team
