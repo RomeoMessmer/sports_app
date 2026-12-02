@@ -3,6 +3,13 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# FastF1-Cache (wird beim ersten Abruf automatisch neu angelegt)
+backend/cache/
+
+# IDE / macOS
+.idea/
+.DS_Store
+
 # C extensions
 *.so
 
