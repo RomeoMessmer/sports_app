@@ -1,8 +1,6 @@
-import json
+from datetime import datetime, timezone
 
 from app.database import db
-
-print("Models geladen als:", __name__)
 
 user_group = db.Table(
     "user_group",
@@ -50,7 +48,7 @@ class Season(db.Model):
     champion_driver = db.Column(db.Integer, db.ForeignKey("driver.id"))
     champion_team = db.Column(db.Integer, db.ForeignKey("team.id"))
     finished = db.Column(db.Boolean)
-    standings = db.Column(db.String(500))
+    standings = db.Column(db.JSON, default=dict)
 
     driver_numbers = db.relationship(
         "DriverNumber", back_populates="season", cascade="all, delete-orphan"
@@ -90,29 +88,14 @@ class DriverNumber(db.Model):
 class Group(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True)
-    standings = db.Column(db.String(500))
-    user_standings = db.Column(db.String(500))
+    standings = db.Column(db.JSON, default=list)
+    user_standings = db.Column(db.JSON, default=dict)
     password = db.Column(db.String(80))
     users = db.relationship("User", secondary=user_group, back_populates="groups")
 
-    @property
-    def standings_data(self):
-        return json.loads(self.standings) if self.standings else []
-
-    @standings_data.setter
-    def standings_data(self, value):
-        self.standings = json.dumps(value)
-
-    @property
-    def user_standings_data(self):
-        return json.loads(self.user_standings) if self.user_standings else []
-
-    @user_standings_data.setter
-    def user_standings_data(self, value):
-        self.user_standings = json.dumps(value)
-
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    is_admin = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     username = db.Column(db.String(80), unique=True)
     password = db.Column(db.String(80))
     email = db.Column(db.String(80), unique=True)
@@ -122,7 +105,7 @@ class User(db.Model):
 class Team(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True)
-    points = db.Column(db.Integer)
+    team_color = db.Column(db.String(80))
     season_entries = db.relationship("DriverNumber", back_populates="team")
 
     def drivers_in(self, season_id):
@@ -139,8 +122,8 @@ class Race(db.Model):
     season = db.Column(db.Integer, db.ForeignKey("season.id"))
     round = db.Column(db.Integer)
     track = db.Column(db.Integer, db.ForeignKey("track.id"))
-    result = db.Column(db.String(500))
-    finished = db.Column(db.Boolean)
+    result = db.Column(db.JSON)
+    finished = db.Column(db.Boolean, default=False)
 
     is_sprint = db.Column(db.Boolean)
     deadline_sprint_quali = db.Column(db.DateTime)
@@ -148,9 +131,27 @@ class Race(db.Model):
     deadline_quali = db.Column(db.DateTime)
     deadline_race = db.Column(db.DateTime)
 
+    @property
+    def get_race_name(self):
+        return db.session.get(Track, self.track).name
+
 class Guess(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
-    race_id = db.Column(db.Integer, db.ForeignKey("race.id"))
-    group_id = db.Column(db.Integer, db.ForeignKey("group.id"))
-    guess_data = db.Column(db.String(500))
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    race_id = db.Column(db.Integer, db.ForeignKey("race.id"), nullable=False)
+    group_id = db.Column(db.Integer, db.ForeignKey("group.id"), nullable=False)
+    season_id = db.Column(db.Integer, db.ForeignKey("season.id"), nullable=False)
+    completed = db.Column(db.Boolean, default=False)
+    judgments = db.Column(db.JSON, default=dict)
+
+    race_guess = db.Column(db.JSON)    # top10, pole, fastestLap, pitStrategy
+    sprint_guess = db.Column(db.JSON)  # nur an Sprintwochenenden
+
+    points = db.Column(db.Integer)     # wird nach dem Rennen gesetzt
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
+                           onupdate=lambda: datetime.now(timezone.utc))
+
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "race_id", "group_id", name="uq_guess_user_race_group"),
+    )
