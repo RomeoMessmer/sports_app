@@ -1,15 +1,13 @@
 import os
 
-from flask import app
-from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate, upgrade
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import MetaData
 
+# Naming Convention, damit Alembic Constraints auch unter SQLite benennen und löschen kann.
 # Source - https://stackoverflow.com/a/62651160
 # Posted by dnmxm, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-10-27, License - CC BY-SA 4.0
-
-from sqlalchemy import MetaData
-from flask_sqlalchemy import SQLAlchemy
 
 convention = {
     "ix": 'ix_%(column_0_label)s',
@@ -35,7 +33,6 @@ def clear_all_tables():
 
 
 def init_db(app):
-    # SQLALCHEMY_DATABASE_URI wie bisher setzen
     db.init_app(app)
     migrate.init_app(app, db, directory=MIGRATIONS_DIR, render_as_batch=True)
 

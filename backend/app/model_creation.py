@@ -1,8 +1,5 @@
-import json
-from sqlite3 import IntegrityError
-from typing import List
-
 import fastf1
+from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
 from app.models import Track, Season, Race, Group, User
@@ -24,10 +21,6 @@ def create_track(name: str, country: str, city: str):
     return track
 
 
-def create_tracks(tracks: List[Track]):
-    db.session.bulk_save_objects(tracks)
-
-
 def create_season(year: int):
     season_events = fastf1.get_event_schedule(year)
 
@@ -40,27 +33,23 @@ def create_season(year: int):
         year=year,
         number_of_races=season_events.shape[0] - 1,
         number_of_sprints=number_of_sprints,
-        standings=json.dumps({}),
+        standings={},
         finished=False,
     )
     db.session.add(season)
     db.session.commit()
-    print("nach commit:", repr(season.standings))
 
     add_races_for_season(year, season)
-    print("nach add_races:", repr(season.standings))
 
     return season
 
 
 def add_races_for_season(year, season):
-    tracks = []
     i = 1
     while True:
         try:
             race = fastf1.get_session(year, i, 'Race').event
             track = create_track(race.EventName, race.Country, race.Location)
-            tracks.append(track)
             is_sprint = race.Session2 == 'Sprint Qualifying'
             new_race = Race(season=season.id,
                             track=track.id,
@@ -97,8 +86,3 @@ def create_new_group(name: str, password: str | None = None, user: User | None =
         return None
 
     return group
-
-def add_user_to_group(user: User, group: Group):
-    user_already_in_group = User.query.filter_by(id=user.id).first()
-    group.user.append(user)
-    db.session.commit()
