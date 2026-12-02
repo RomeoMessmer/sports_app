@@ -9,8 +9,13 @@ ACHTUNG: Löscht ALLE Daten in der Datenbank und legt sie neu an.
 Das Schema (Tabellen, Migrationen) bleibt unverändert.
 
 Logins nach dem Seeden (Passwort für alle: test1234):
-    test  – Haupt-Account, in allen Gruppen, hat fürs nächste Rennen schon getippt
+    test  – Haupt-Account, in allen Gruppen
     anna, tom, lisa, max
+
+Tipps werden PRO GRUPPE gespeichert: ein User hat für jedes Rennen in jeder
+seiner Gruppen einen eigenen Tipp. Alle Daten haben dasselbe Format wie im
+echten Betrieb (Fahrer als Startnummer, Reifen als Name), die Punkte berechnet
+die echte Auswertung aus app/scoring.py.
 """
 
 import json
@@ -19,7 +24,12 @@ from datetime import datetime, timedelta, timezone
 
 from werkzeug.security import generate_password_hash
 
-from app.app import app
+import app.app as app_module
+
+# funktioniert mit `app = Flask(...)` und mit einer App-Factory `create_app()`
+app = getattr(app_module, "app", None) or app_module.create_app()
+from app.model_creation import create_new_group
+from app.scoring import RACE_POINTS, SPRINT_POINTS, rescore_season
 from app.models import (
     db,
     Driver,
@@ -81,8 +91,9 @@ DRIVERS = [
     ("PER", "Sergio Pérez", "Cadillac", 11),
     ("BOT", "Valtteri Bottas", "Cadillac", 77),
 ]
-CODES = [d[0] for d in DRIVERS]
-STRENGTH = {code: i for i, code in enumerate(CODES)}
+# Fahrer werden wie im echten Betrieb über ihre Startnummer (als String) gespeichert
+NUMBERS = [str(d[3]) for d in DRIVERS]
+STRENGTH = {number: i for i, number in enumerate(NUMBERS)}
 
 # (Name, Land, Stadt, Sprint?) – Runden 1–5 sind vorbei, 6 ist das nächste Rennen
 TRACKS = [
@@ -106,16 +117,39 @@ GROUPS = [
     ("Nur ich", None, ["test"]),  # zum Testen der "Einladen"-Ansicht
 ]
 
-# Wer bei welchem abgeschlossenen Rennen NICHT getippt hat (für "kein Tipp")
-SKIPPED = {("max", 1), ("lisa", 3), ("tom", 5)}
+# Wer in welcher Gruppe bei welchem abgeschlossenen Rennen NICHT getippt hat
+# (für "kein Tipp" in der Tippeinsicht): (User, Gruppe, Runde)
+SKIPPED = {
+    ("max", "Büro-Tippspiel", 1),
+    ("lisa", "Büro-Tippspiel", 3),
+    ("tom", "Büro-Tippspiel", 5),
+    ("anna", "Familie", 2),
+    ("test", "Familie", 4),
+}
+
+# Tipps fürs nächste Rennen, pro Gruppe: User -> was schon getippt wurde
+NEXT_RACE_GUESSES = {
+    "Büro-Tippspiel": {
+        "test": {"race": True, "sprint": True},   # komplett → Formular vorbefüllt
+        "anna": {"race": True, "sprint": False},  # nur Rennen
+        "lisa": {"race": False, "sprint": True},  # nur Sprint
+        # tom und max: noch nicht getippt
+    },
+    "Familie": {
+        "test": {"race": True, "sprint": False},  # gleicher User, anderer Stand
+        "anna": {"race": True, "sprint": True},
+        # lisa: noch nicht getippt
+    },
+    # "Nur ich": test hat hier noch nicht getippt → "Jetzt tippen"
+}
 
 STRATEGIES = [
-    ["M", "H"],
-    ["S", "H"],
-    ["H", "M"],
-    ["S", "M", "H"],
-    ["M", "H", "M"],
-    ["S", "M", "S", "H"],
+    ["MEDIUM", "HARD"],
+    ["SOFT", "HARD"],
+    ["HARD", "MEDIUM"],
+    ["SOFT", "MEDIUM", "HARD"],
+    ["MEDIUM", "HARD", "MEDIUM"],
+    ["SOFT", "MEDIUM", "SOFT", "HARD"],
 ]
 
 
@@ -131,26 +165,31 @@ def utc_naive(dt: datetime) -> datetime:
 
 def noisy_order(noise: float) -> list[str]:
     """Fahrerreihenfolge nach Stärke plus Zufall."""
-    return sorted(CODES, key=lambda c: STRENGTH[c] + random.gauss(0, noise))
-
-
-def strategy_str(strategy: list[str]) -> str:
-    return "-".join(strategy)
+    return sorted(NUMBERS, key=lambda n: STRENGTH[n] + random.gauss(0, noise))
 
 
 def make_result(is_sprint: bool) -> dict:
+    """Gleiches Format wie app.results.fetch_result()."""
     order = noisy_order(4)
+    points = {n: 0.0 for n in NUMBERS}
+    for position, driver in enumerate(order[: len(RACE_POINTS)]):
+        points[driver] += RACE_POINTS[position]
     result = {
+        "top10": order[:10],
         "results": order,
         "pole": noisy_order(3)[0],
         "fastest_lap": random.choice(order[:8]),
         # Strategien, die tatsächlich gefahren wurden
-        "strategies": sorted({strategy_str(random.choice(STRATEGIES)) for _ in range(4)}),
+        "pit_strategies": sorted({tuple(random.choice(STRATEGIES)) for _ in range(4)}),
+        "points": points,
     }
+    result["pit_strategies"] = [list(s) for s in result["pit_strategies"]]
     if is_sprint:
         sprint_order = noisy_order(4)
         result["sprint_results"] = sprint_order
         result["sprint_pole"] = noisy_order(3)[0]
+        for position, driver in enumerate(sprint_order[: len(SPRINT_POINTS)]):
+            points[driver] += SPRINT_POINTS[position]
     return result
 
 
@@ -167,7 +206,7 @@ def make_race_guess() -> dict:
 def make_sprint_guess() -> dict:
     order = noisy_order(6)
     positions = random.sample(range(1, 11), 5)
-    over, under = random.sample(CODES, 2)
+    over, under = random.sample(NUMBERS, 2)
     return {
         "pole": noisy_order(4)[0],
         "overperformer": over,
@@ -178,34 +217,6 @@ def make_sprint_guess() -> dict:
             for weight, pos in zip([5, 4, 3, 2, 1], positions)
         },
     }
-
-
-def fake_points(race_guess: dict, sprint_guess: dict | None, result: dict) -> int:
-    """
-    Platzhalter-Wertung, damit die Tabellen plausible Zahlen zeigen.
-    Für echte Punkte nach dem Seeden deine eigene Auswertung laufen lassen.
-    """
-    points = 0
-    actual_top10 = result["results"][:10]
-    for i, code in enumerate(race_guess["top10"]):
-        if actual_top10[i] == code:
-            points += 3
-        elif code in actual_top10:
-            points += 1
-    if race_guess["pole"] == result["pole"]:
-        points += 10
-    if race_guess["fastestLap"] == result["fastest_lap"]:
-        points += 5
-    if strategy_str(race_guess["pitStrategy"]) in result["strategies"]:
-        points += 10
-
-    if sprint_guess and "sprint_results" in result:
-        if sprint_guess["pole"] == result["sprint_pole"]:
-            points += 8
-        for weight, (pos, code) in sprint_guess["picks"].items():
-            if result["sprint_results"][pos - 1] == code:
-                points += int(weight)
-    return points
 
 
 def clear_db():
@@ -234,6 +245,7 @@ def seed():
         number_of_races=len(TRACKS),
         number_of_sprints=sum(1 for t in TRACKS if t[3]),
         finished=False,
+        standings={},
     )
     db.session.add(season)
     db.session.flush()  # season.id wird gebraucht
@@ -265,7 +277,7 @@ def seed():
             season=season.id,
             round=round_nr,
             track=track.id,
-            result=json.dumps(result) if result else None,
+            result=result if result else None,
             finished=finished,
             is_sprint=is_sprint,
             deadline_sprint_quali=utc_naive(start - timedelta(days=2, hours=-2)) if is_sprint else None,
@@ -301,68 +313,69 @@ def seed():
         groups.append(group)
     db.session.flush()
 
-    # Tipps für abgeschlossene Rennen
-    totals = {u: 0 for u in USERS}
+    # Echte WM-Tabelle aus den Ergebnissen der abgeschlossenen Rennen
+    standings = {n: 0.0 for n in NUMBERS}
+    for _, result in races[:FINISHED_ROUNDS]:
+        for driver, points in result["points"].items():
+            standings[driver] += points
+    season.standings = standings
+
+    # Tipps für abgeschlossene Rennen – für jede Gruppe eigene Tipps
+    guess_count = 0
     for race, result in races[:FINISHED_ROUNDS]:
-        for username, user in users.items():
-            if (username, race.round) in SKIPPED:
+        for group in groups:
+            for user in group.users:
+                if (user.username, group.name, race.round) in SKIPPED:
+                    continue
+                db.session.add(
+                    Guess(
+                        user_id=user.id,
+                        race_id=race.id,
+                        group_id=group.id,
+                        season_id=season.id,
+                        completed=True,
+                        race_guess=make_race_guess(),
+                        sprint_guess=make_sprint_guess() if race.is_sprint else None,
+                    )
+                )
+                guess_count += 1
+
+    # Tipps für das nächste Rennen (noch ohne Punkte), ebenfalls pro Gruppe
+    next_race, _ = races[FINISHED_ROUNDS]
+    groups_by_name = {g.name: g for g in groups}
+    for group_name, guesses in NEXT_RACE_GUESSES.items():
+        group = groups_by_name[group_name]
+        for username, parts in guesses.items():
+            user = users[username]
+            race_guess = make_race_guess() if parts["race"] else None
+            sprint_guess = (
+                make_sprint_guess() if parts["sprint"] and next_race.is_sprint else None
+            )
+            if not race_guess and not sprint_guess:
                 continue
-            race_guess = make_race_guess()
-            sprint_guess = make_sprint_guess() if race.is_sprint else None
-            points = fake_points(race_guess, sprint_guess, result)
-            totals[username] += points
             db.session.add(
                 Guess(
                     user_id=user.id,
-                    race_id=race.id,
-                    group_id=user.groups[0].id,
+                    race_id=next_race.id,
+                    group_id=group.id,
                     season_id=season.id,
-                    completed=True,
+                    completed=bool(race_guess),
                     race_guess=race_guess,
                     sprint_guess=sprint_guess,
-                    points=points,
+                    points=None,
                 )
             )
-
-    # Tipps für das nächste Rennen (noch ohne Punkte)
-    next_race, _ = races[FINISHED_ROUNDS]
-    next_guesses = {
-        "test": {"race": True, "sprint": True},   # komplett getippt → Formular vorbefüllt
-        "anna": {"race": True, "sprint": False},  # nur Renntipp
-        "lisa": {"race": False, "sprint": True},  # nur Sprinttipp
-        # tom und max haben noch nicht getippt
-    }
-    for username, parts in next_guesses.items():
-        user = users[username]
-        race_guess = make_race_guess() if parts["race"] else None
-        sprint_guess = make_sprint_guess() if parts["sprint"] and next_race.is_sprint else None
-        if not race_guess and not sprint_guess:
-            continue
-        db.session.add(
-            Guess(
-                user_id=user.id,
-                race_id=next_race.id,
-                group_id=user.groups[0].id,
-                season_id=season.id,
-                completed=bool(race_guess) and (bool(sprint_guess) or not next_race.is_sprint),
-                race_guess=race_guess,
-                sprint_guess=sprint_guess,
-                points=None,
-            )
-        )
-
-    # Gruppentabellen
-    for group in groups:
-        group.standings_data = sorted(
-            (
-                {"user_id": u.id, "username": u.username, "points": totals[u.username]}
-                for u in group.users
-            ),
-            key=lambda s: s["points"],
-            reverse=True,
-        )
+            guess_count += 1
 
     db.session.commit()
+
+    # Neue User landen bei der Registrierung in der globalen Gruppe
+    global_group = create_new_group("Global Group")
+    global_group.users.extend(users.values())
+    db.session.commit()
+
+    # Punkte, Gruppentabellen und Tipp-WM mit der echten Auswertung berechnen
+    rescore_season(season.id)
 
     # Zusammenfassung
     print("Testdaten angelegt:")
@@ -370,7 +383,8 @@ def seed():
     print(f"  {FINISHED_ROUNDS} abgeschlossene Rennen, nächstes: Runde {next_race.round} "
           f"({TRACKS[next_race.round - 1][0]}, Sprint: {next_race.is_sprint})")
     print(f"  Gruppen: {', '.join(g.name for g in groups)}")
-    print(f"  Logins: {', '.join(USERS)} – Passwort: {PASSWORD}")
+    print(f"  {guess_count} Tipps (pro User, Gruppe und Rennen)")
+    print(f"  Logins: {', '.join(u + '@example.com' for u in USERS)} – Passwort: {PASSWORD}")
     print(f"  Gruppenpasswort 'Büro-Tippspiel': f1")
 
 
