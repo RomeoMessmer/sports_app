@@ -126,7 +126,7 @@ def _sync_drivers(session: Session, season: Season) -> None:
     existing = {e.driver_id: e for e in DriverNumber.query.filter_by(season_id=season.id)}
     for number, (driver, team) in lineup.items():
         if driver.id in existing:
-            existing[driver.id].team = team
+            existing[driver.id].team = team or existing[driver.id].team
         else:
             db.session.add(DriverNumber(driver_id=driver.id, season_id=season.id, number=number, team=team))
 
@@ -136,20 +136,33 @@ def _sync_drivers(session: Session, season: Season) -> None:
             guess.sprint_guess = renumber_sprint_guess(guess.sprint_guess, renumbered)
 
 
+def known(value) -> str | None:
+    """FastF1 liefert fehlende Angaben als "", NaN oder als Text wie "None None"."""
+    text = str(value).strip()
+    return None if not text or {"None", "nan"} & set(text.split()) else text
+
+
 def get_or_create_driver(info: DriverResult) -> Driver:
+    code = known(info.Abbreviation) or str(info.DriverNumber)
+    name = known(info.FullName)
     # Über das Kürzel, falls sich nur die Schreibweise des Namens geändert hat
-    driver = (Driver.query.filter_by(name=info.FullName).first()
-              or Driver.query.filter_by(code=info.Abbreviation).first())
+    driver = ((Driver.query.filter_by(name=name).first() if name else None)
+              or Driver.query.filter_by(code=code).first())
     if driver is None:
-        driver = Driver(name=info.FullName, headshot_url=info.HeadshotUrl, code=info.Abbreviation)
+        driver = Driver(name=name or code, headshot_url=known(info.HeadshotUrl), code=code)
         db.session.add(driver)
+    elif name and driver.name == driver.code:
+        driver.name = name  # beim ersten Mal fehlte der Name noch
     return driver
 
 
-def get_or_create_team(info: DriverResult) -> Team:
-    team = Team.query.filter_by(name=info.TeamName).first()
+def get_or_create_team(info: DriverResult) -> Team | None:
+    name = known(info.TeamName)
+    if name is None:
+        return None
+    team = Team.query.filter_by(name=name).first()
     if team is None:
-        team = Team(name=info.TeamName, team_color=info.TeamColor)
+        team = Team(name=name, team_color=known(info.TeamColor))
         db.session.add(team)
     return team
 

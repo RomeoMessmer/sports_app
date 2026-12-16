@@ -36,7 +36,7 @@ class Driver(db.Model):
     def drove_for(self, season_id):
         for dn in self.season_numbers:
             if dn.season_id == season_id:
-                return dn.team.name
+                return dn.team.name if dn.team else None
         return None
 
 

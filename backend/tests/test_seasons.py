@@ -6,7 +6,7 @@ import pytest
 
 from app import results, seasons
 from app.database import db
-from app.models import Driver, DriverNumber, Group, Guess, Race, Season
+from app.models import Driver, DriverNumber, Group, Guess, Race, Season, Team
 from app.route_config.home import current_season
 from app.scoring import score_race
 from conftest import DRIVERS, auth
@@ -165,3 +165,20 @@ def test_lineup_is_fetched_only_around_the_first_practice(over, schedule, monkey
     db.session.commit()
     results.update_lineup()
     assert loaded == [(2027, 1, "FP1")]
+
+
+def test_missing_names_are_never_stored_as_none(over, schedule):
+    season = switch(over, schedule)
+    regulars = [("VER", "Max Verstappen", "1", "Red Bull"), ("NOR", "Lando Norris", "4", "McLaren")]
+    # Zwei Ersatzfahrer, deren Daten noch fehlen: nicht derselbe Fahrer, kein Team "None"
+    seasons.sync_drivers(fp1(*regulars, ("HIR", "None None", "50", "None"), ("ABC", "None None", "51", "")), season)
+    entries = {e.number: e for e in DriverNumber.query.filter_by(season_id=season.id)}
+    assert (entries["50"].driver.name, entries["51"].driver.name) == ("HIR", "ABC")
+    assert entries["50"].team is None
+    assert Team.query.filter(Team.name.in_(["None", ""])).count() == 0
+
+    # Sobald die Angaben da sind, werden sie ergänzt, und danach nicht mehr überschrieben
+    seasons.sync_drivers(fp1(*regulars, ("HIR", "Ryo Hirakawa", "50", "Haas")), season)
+    seasons.sync_drivers(fp1(*regulars, ("HIR", "None None", "50", "None")), season)
+    entry = DriverNumber.query.filter_by(season_id=season.id, number="50").one()
+    assert (entry.driver.name, entry.team.name) == ("Ryo Hirakawa", "Haas")
