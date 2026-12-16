@@ -1,10 +1,5 @@
 @use '../../../styles/surface' as *;
 
-$accent: #d7263d;
-$muted: #5f5f6b;
-$border: #e5e7eb;
-$soft: #f6f6f4;
-
 .bet {
   max-width: 1100px;
   margin: 0 auto;
@@ -12,21 +7,13 @@ $soft: #f6f6f4;
 }
 
 .bet__header {
-  text-align: center;
-  margin-bottom: 24px;
-
-  h1 {
-    margin: 4px 0;
-  }
+  @include page-head;
+  margin-bottom: 20px;
 }
 
-.bet__eyebrow {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: $accent;
+p.bet__eyebrow.bet__eyebrow {
+  @include eyebrow;
+  margin-bottom: 2px;
 }
 
 .muted {
@@ -215,23 +202,19 @@ $soft: #f6f6f4;
     font-weight: 600;
   }
 
-  select,
+  select {
+    @include select-control;
+  }
+
   input {
-    box-sizing: border-box;
-    width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    border: 1px solid $border;
-    border-radius: 10px;
-    background: white;
-    font: inherit;
+    @include control;
   }
 }
 
 .slot--filled {
-    border: 1px solid $border;
-    border-left: 4px solid var(--team-color, #{$border}); // Farbstreifen links, wie in TV-Grafiken
-  }
+  border: 1px solid $border;
+  border-left: 4px solid var(--team-color, #{$border}); // Farbstreifen links, wie in TV-Grafiken
+}
 
 // Leiste unten
 .submit-bar {
@@ -273,20 +256,9 @@ $soft: #f6f6f4;
 }
 
 .btn-primary {
+  @include button-primary;
   flex-shrink: 0;
   padding: 12px 22px;
-  border: none;
-  border-radius: 999px;
-  background: $accent;
-  color: white;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
 }
 
 // Reifenfarben
@@ -437,72 +409,67 @@ $tyre-colors: (
 
 // Umschalter Sprint / Race
 .mode-switch {
-    display: flex;
-    width: fit-content;
-    margin: -8px auto 24px;
-    padding: 4px;
-    background: $soft;
+  display: flex;
+  width: fit-content;
+  padding: 4px;
+  background: $soft;
+  border-radius: 999px;
+
+  button {
+    padding: 8px 24px;
+    border: none;
     border-radius: 999px;
-  
-    button {
-      padding: 8px 24px;
-      border: none;
-      border-radius: 999px;
-      background: transparent;
-      color: $muted;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
-  
-      &.active {
-        background: white;
-        color: $accent;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-      }
-    }
-  }
-  
-  // Sprint-Chips
-  .chips {
-    list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 8px;
-  }
-  
-  .chip-row {
-    display: grid;
-    grid-template-columns: 56px 90px 1fr;
-    gap: 8px;
-    align-items: center;
-  
-    select {
-      height: 42px;
-      padding: 0 10px;
-      border: 1px solid $border;
-      border-radius: 10px;
+    background: transparent;
+    color: $muted;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    &.active {
       background: white;
-      font: inherit;
-      min-width: 0;
+      color: $accent;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
   }
-  
-  .chip-row__weight {
-    display: grid;
-    place-items: center;
-    height: 42px;
-    border-radius: 10px;
-    background: $accent;
-    color: white;
-    font-size: 1.1rem;
-    font-weight: 800;
-    line-height: 1;
-  
-    small {
-      font-size: 0.6rem;
-      font-weight: 600;
-      opacity: 0.85;
-    }
+}
+
+// Sprint-Chips
+.chips {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.chip-row {
+  display: grid;
+  grid-template-columns: 56px 90px 1fr;
+  gap: 8px;
+  align-items: center;
+
+  select {
+    @include select-control;
   }
+}
+
+.chip-row__weight {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 10px;
+  background: $accent;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+
+  small {
+    font-size: 0.6rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+}

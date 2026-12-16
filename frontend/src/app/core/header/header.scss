@@ -10,7 +10,7 @@ header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 16px;                      // neu: Abstand, falls es eng wird
+  gap: 16px; // neu: Abstand, falls es eng wird
   padding: 8px 24px;
   background-color: white;
   border: 1px solid #e5e7eb;
@@ -53,14 +53,14 @@ header {
   text-decoration: none;
 
   &:hover {
-    color: var(--accent, #d7262c);
+    color: var(--accent, #d7263d);
   }
 }
 
 .header-race {
   align-items: baseline;
   gap: 10px;
-  min-width: 0;                  
+  min-width: 0;
   padding: 6px 14px;
   background: black;
   border-radius: 999px;
@@ -81,7 +81,7 @@ header {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--accent, #d7262c);
+  color: var(--accent, #d7263d);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -93,7 +93,7 @@ header {
 
 .header-race__live {
   font-weight: 800;
-  color: var(--accent, #d7262c);
+  color: var(--accent, #d7263d);
 }
 
 @media (max-width: 480px) {

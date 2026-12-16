@@ -1,9 +1,5 @@
 @use '../../../styles/surface' as *;
 
-$accent: #d7263d;
-$muted: #5f5f6b;
-$border: #e5e7eb;
-$soft: #f6f6f4;
 $hit-bg: #e7f6ec;
 $hit-fg: #1d7a3e;
 
@@ -73,19 +69,7 @@ h2 {
   }
 
   select {
-    height: 42px;
-    width: 100%;
-    min-width: 0;
-    padding: 0 12px;
-    border: 1px solid $border;
-    border-radius: 10px;
-    background: white;
-    color: inherit;
-    font: inherit;
-
-    &:disabled {
-      opacity: 0.5;
-    }
+    @include select-control;
   }
 }
 
@@ -198,27 +182,10 @@ h2 {
   }
 }
 
-.btn {
-  padding: 10px 18px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-}
-
 .btn--primary {
-  border: none;
-  background: $accent;
-  color: white;
+  @include button-primary;
 }
 
 .btn--ghost {
-  border: 1px solid $border;
-  background: white;
-  color: inherit;
+  @include button-ghost;
 }

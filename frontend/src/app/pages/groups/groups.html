@@ -1,5 +1,11 @@
 <section class="groups">
-  <h1 class="groups__title">Meine Gruppen</h1>
+  <header class="groups__head">
+    <div>
+      <h1>Meine Gruppen</h1>
+      <p>Hier tippst du gegen deine Freunde.</p>
+    </div>
+    <a class="groups__new" routerLink="/groups/new">Neue Gruppe</a>
+  </header>
 
   <ul class="groups__list">
     @for (group of groups()?.groups; track group.id) {
@@ -16,13 +22,8 @@
       </li>
     } @empty {
       <li class="groups__state">
-        Du bist noch in keiner Gruppe. Mit dem Plus-Knopf erstellst du eine.
+        Du bist noch in keiner Gruppe. Erstelle eine neue oder tritt einer bei.
       </li>
     }
   </ul>
 </section>
-
-<a class="fab" routerLink="/groups/new" aria-label="Neue Gruppe">
-  <span aria-hidden="true">+</span>
-  <span class="fab__label">Neue Gruppe</span>
-</a>

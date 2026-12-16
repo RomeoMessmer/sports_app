@@ -1,9 +1,5 @@
 @use '../../../styles/surface' as *;
 
-$accent: #d7263d;
-$muted: #5f5f6b;
-$border: #e5e7eb;
-$soft: #f6f6f4;
 $hit-bg: #e7f6ec;
 $hit-fg: #1d7a3e;
 
@@ -65,30 +61,15 @@ h2 {
 // --------------------------------------------------------------------------
 
 .btn {
-  padding: 10px 18px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
   display: inline-block;
-  text-decoration: none;
 }
 
 .btn--primary {
-  border: none;
-  background: $accent;
-  color: white;
+  @include button-primary;
 }
 
 .btn--ghost {
-  border: 1px solid $border;
-  background: white;
-  color: inherit;
-
-  &:hover {
-    background: $soft;
-  }
+  @include button-ghost;
 }
 
 // --------------------------------------------------------------------------
@@ -486,17 +467,17 @@ h2 {
 }
 
 .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  
-    h2 {
-      margin: 0;
-    }
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
   }
-  
-  .btn--small {
-    padding: 6px 12px;
-    font-size: 0.85rem;
-  }
+}
+
+.btn--small {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}

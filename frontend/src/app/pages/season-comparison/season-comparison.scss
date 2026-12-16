@@ -1,16 +1,23 @@
 @use 'sass:list';
 @use '../../../styles/surface' as *;
 
-$accent: #d7263d;
-$muted: #5f5f6b;
-$border: #e5e7eb;
-$soft: #f6f6f4;
-
 // Statusfarben: Hintergrund der Zeile, Text/Badge, Akzent
 $status: (
-  hit: (#e7f6ec, #1d7a3e, #2fa84f),
-  position: (#fff6e0, #8a5a00, #f0b400),
-  points: (#e8f0fd, #1f4e9c, #3b7ddd),
+  hit: (
+    #e7f6ec,
+    #1d7a3e,
+    #2fa84f,
+  ),
+  position: (
+    #fff6e0,
+    #8a5a00,
+    #f0b400,
+  ),
+  points: (
+    #e8f0fd,
+    #1f4e9c,
+    #3b7ddd,
+  ),
 );
 
 .season {
@@ -139,7 +146,9 @@ h1 {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 
   small {
     font-weight: 400;

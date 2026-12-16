@@ -1,13 +1,15 @@
 <section class="rules">
   <header class="rules__header">
-    <p class="rules__eyebrow">So werden Punkte vergeben</p>
-    <h1>Regeln</h1>
-    <p class="rules__lead">
-      Vor jedem Rennen tippst du die Top 10, die Pole Position, die schnellste Runde und ein paar
-      Extras. Nach dem Rennen wird dein Tipp mit dem offiziellen Ergebnis verglichen. Ein perfektes
-      Rennen bringt <strong>{{ maxPoints }} Punkte</strong>. Dazu kommen Punkte für Sprints und am
-      Saisonende der WM-Bonus.
-    </p>
+    <div>
+      <p class="rules__eyebrow">So werden Punkte vergeben</p>
+      <h1>Regeln</h1>
+      <p class="rules__lead">
+        Vor jedem Rennen tippst du die Top 10, die Pole Position, die schnellste Runde und ein paar
+        Extras. Nach dem Rennen wird dein Tipp mit dem offiziellen Ergebnis verglichen. Ein
+        perfektes Rennen bringt <strong>{{ maxPoints }} Punkte</strong>. Dazu kommen Punkte für
+        Sprints und am Saisonende der WM-Bonus.
+      </p>
+    </div>
   </header>
 
   @for (group of groups; track group.name) {

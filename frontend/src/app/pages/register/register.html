@@ -1,29 +1,43 @@
-<div class="container-login">
-  <div class="login-box">
-    <img src="logo-mark.svg" alt="F1 Tippspiel" />
-    <div class="login" [formGroup]="form">
-      <input type="text" placeholder="Benutzername" formControlName="username" />
-      @if (form.controls.username.touched && form.controls.username.invalid) {
-        <span class="field-error">Der Benutzername braucht mindestens 3 Zeichen.</span>
-      }
-      <input type="email" placeholder="E-Mail" formControlName="email" />
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <span class="field-error">Bitte gib eine gültige E-Mail-Adresse ein.</span>
-      }
-      <input type="password" placeholder="Passwort" formControlName="password" />
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-        <span class="field-error">Das Passwort braucht mindestens 8 Zeichen.</span>
-      }
-      <input
-        type="text"
-        placeholder="Einladungscode"
-        formControlName="inviteCode"
-        autocomplete="off"
-      />
-      @if (form.controls.inviteCode.touched && form.controls.inviteCode.invalid) {
-        <span class="field-error">Den Code bekommst du von der Person, die dich einlädt.</span>
-      }
-      <button type="submit" (click)="onSubmit()">Registrieren</button>
-    </div>
-  </div>
+<div class="form-page">
+  <section class="form-card">
+    <img class="form-card__logo" src="logo-mark.svg" alt="" />
+    <h1>Registrieren</h1>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label class="field">
+        <span>Benutzername</span>
+        <input type="text" formControlName="username" autocomplete="username" />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <span class="field-error">Der Benutzername braucht mindestens 3 Zeichen.</span>
+        }
+      </label>
+      <label class="field">
+        <span>E-Mail</span>
+        <input type="email" formControlName="email" autocomplete="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field-error">Bitte gib eine gültige E-Mail-Adresse ein.</span>
+        }
+      </label>
+      <label class="field">
+        <span>Passwort</span>
+        <input type="password" formControlName="password" autocomplete="new-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field-error">Das Passwort braucht mindestens 8 Zeichen.</span>
+        }
+      </label>
+      <label class="field">
+        <span>Einladungscode</span>
+        <input type="text" formControlName="inviteCode" autocomplete="off" />
+        @if (form.controls.inviteCode.touched && form.controls.inviteCode.invalid) {
+          <span class="field-error">Den Code bekommst du von der Person, die dich einlädt.</span>
+        }
+      </label>
+      <button type="submit" class="submit">Registrieren</button>
+    </form>
+
+    <p class="form-card__foot">
+      Schon ein Konto?
+      <a routerLink="/login" queryParamsHandling="preserve">Anmelden</a>
+    </p>
+  </section>
 </div>

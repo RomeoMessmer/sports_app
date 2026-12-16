@@ -1,0 +1,67 @@
+// Gruppenlisten: Meine Gruppen, Gruppe beitreten
+@use 'surface' as *;
+
+.groups {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 20px;
+}
+
+.groups__head {
+  @include page-head;
+}
+
+.groups__new {
+  @include button-primary;
+}
+
+.groups__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.group-card {
+  @include surface;
+  @include lift;
+  @include focus-ring;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 18px 24px;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.group-card__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.group-card__meta {
+  color: $muted;
+  font-size: 0.9rem;
+}
+
+.group-card__arrow {
+  margin-left: auto;
+  color: $accent;
+}
+
+.groups__state {
+  @include surface;
+  margin: 0;
+  padding: 24px;
+  color: $muted;
+  text-align: center;
+}

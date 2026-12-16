@@ -5,7 +5,7 @@
   --text: #16161a;
   --muted: #5f5f6b;
   --border: #e3e3e0;
-  --accent: #d7262c;
+  --accent: #d7263d;
   --accent-soft: #fbe9ea;
   --gold: #b8860b;
   --gold-soft: #fbf3dc;
@@ -31,5 +31,10 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
 }

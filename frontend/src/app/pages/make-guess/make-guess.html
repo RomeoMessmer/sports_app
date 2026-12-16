@@ -1,33 +1,35 @@
 <section class="bet">
   <header class="bet__header">
-    <p class="bet__eyebrow">Dein Tipp</p>
-    <h1>{{ raceName() }}</h1>
-    @if (deadline(); as locksAt) {
-      <p class="muted">Tippschluss: {{ locksAt | date: 'EEEE, d. MMMM, HH:mm' }}&nbsp;Uhr</p>
+    <div>
+      <p class="bet__eyebrow">Dein Tipp</p>
+      <h1>{{ raceName() }}</h1>
+      @if (deadline(); as locksAt) {
+        <p class="muted">Tippschluss: {{ locksAt | date: 'EEEE, d. MMMM, HH:mm' }}&nbsp;Uhr</p>
+      }
+    </div>
+    @if (race()?.sprint) {
+      <div class="mode-switch" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'sprint'"
+          [class.active]="mode() === 'sprint'"
+          (click)="mode.set('sprint')"
+        >
+          Sprint
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'race'"
+          [class.active]="mode() === 'race'"
+          (click)="mode.set('race')"
+        >
+          Rennen
+        </button>
+      </div>
     }
   </header>
-  @if (race()?.sprint) {
-    <div class="mode-switch" role="tablist">
-      <button
-        type="button"
-        role="tab"
-        [attr.aria-selected]="mode() === 'sprint'"
-        [class.active]="mode() === 'sprint'"
-        (click)="mode.set('sprint')"
-      >
-        Sprint
-      </button>
-      <button
-        type="button"
-        role="tab"
-        [attr.aria-selected]="mode() === 'race'"
-        [class.active]="mode() === 'race'"
-        (click)="mode.set('race')"
-      >
-        Rennen
-      </button>
-    </div>
-  }
 
   @if (mode() === 'race') {
     <div class="bet__grid">
@@ -118,112 +120,114 @@
               }
             </select>
           </label>
-          <div class="card">
-            <h2>Boxenstrategie</h2>
-            <p class="muted small">
-              Ziehe Reifen in die Strategie oder tippe sie an. Zum Sortieren ziehen.
-            </p>
+        </div>
 
-            <!-- Auswahl -->
-            <div
-              class="tyre-palette"
-              cdkDropList
-              id="tyre-palette"
-              cdkDropListOrientation="horizontal"
-              cdkDropListSortingDisabled
-              [cdkDropListConnectedTo]="['strategy-list']"
-              [cdkDropListEnterPredicate]="noDrop"
-            >
-              @for (c of compounds; track c.code) {
-                <button
-                  type="button"
-                  class="tyre tyre--{{ c.code }}"
-                  cdkDrag
-                  [cdkDragData]="c.code"
-                  [cdkDragDisabled]="strategy().length >= maxStints"
-                  [disabled]="strategy().length >= maxStints"
-                  (cdkDragEnded)="onDragEnded()"
-                  (click)="tapCompound(c.code)"
-                  [attr.aria-label]="c.name + ' hinzufügen'"
-                >
+        <div class="card">
+          <h2>Boxenstrategie</h2>
+          <p class="muted small">
+            Ziehe Reifen in die Strategie oder tippe sie an. Zum Sortieren ziehen.
+          </p>
+
+          <!-- Auswahl -->
+          <div
+            class="tyre-palette"
+            cdkDropList
+            id="tyre-palette"
+            cdkDropListOrientation="horizontal"
+            cdkDropListSortingDisabled
+            [cdkDropListConnectedTo]="['strategy-list']"
+            [cdkDropListEnterPredicate]="noDrop"
+          >
+            @for (c of compounds; track c.code) {
+              <button
+                type="button"
+                class="tyre tyre--{{ c.code }}"
+                cdkDrag
+                [cdkDragData]="c.code"
+                [cdkDragDisabled]="strategy().length >= maxStints"
+                [disabled]="strategy().length >= maxStints"
+                (cdkDragEnded)="onDragEnded()"
+                (click)="tapCompound(c.code)"
+                [attr.aria-label]="c.name + ' hinzufügen'"
+              >
+                <span class="tyre__ring">{{ c.code }}</span>
+                <small>{{ c.name }}</small>
+
+                <!-- Beim Ziehen bleibt der Reifen sichtbar in der Auswahl -->
+                <span class="tyre tyre--{{ c.code }} tyre--ghost" *cdkDragPlaceholder>
                   <span class="tyre__ring">{{ c.code }}</span>
                   <small>{{ c.name }}</small>
-
-                  <!-- Beim Ziehen bleibt der Reifen sichtbar in der Auswahl -->
-                  <span class="tyre tyre--{{ c.code }} tyre--ghost" *cdkDragPlaceholder>
-                    <span class="tyre__ring">{{ c.code }}</span>
-                    <small>{{ c.name }}</small>
-                  </span>
-                </button>
-              }
-            </div>
-
-            <!-- Strategie -->
-            <div
-              class="strategy"
-              cdkDropList
-              id="strategy-list"
-              cdkDropListOrientation="mixed"
-              [cdkDropListData]="strategy()"
-              (cdkDropListDropped)="dropStint($event)"
-            >
-              @for (stint of strategy(); track stint.id; let i = $index) {
-                <div class="stint" cdkDrag (cdkDragEnded)="onDragEnded()">
-                  <span class="stint__nr">{{ i + 1 }}</span>
-                  <span class="tyre__ring tyre--{{ stint.compound }}">{{ stint.compound }}</span>
-                  <button
-                    type="button"
-                    class="stint__remove"
-                    (click)="removeStint(stint.id)"
-                    [attr.aria-label]="
-                      'Stint ' + (i + 1) + ' (' + compoundName(stint.compound) + ') entfernen'
-                    "
-                  >
-                    ×
-                  </button>
-                </div>
-              } @empty {
-                <p class="strategy__empty muted small">Reifen hier ablegen</p>
-              }
-            </div>
-
-            @if (strategy().length) {
-              <p class="strategy__summary">
-                <strong>{{ strategyString() }}</strong>
-                <span class="muted small"
-                  >· {{ strategy().length - 1 }}
-                  {{ strategy().length - 1 === 1 ? 'Stopp' : 'Stopps' }}</span
-                >
-              </p>
+                </span>
+              </button>
             }
           </div>
-          <div class="card">
-            <h2>Extras</h2>
-            <p class="muted small">Freiwillig, bringt aber ein paar Extrapunkte.</p>
 
-            <label class="field">
-              <span>Bold Prediction (Qualifying)</span>
-              <input
-                type="text"
-                maxlength="200"
-                placeholder="z. B. Alonso in Q3"
-                [value]="boldPrediction()"
-                (input)="setValue(boldPrediction, $event)"
-              />
-            </label>
-
-            <label class="field">
-              <span>Driver of the Day</span>
-              <select (change)="setValue(dod, $event)">
-                <option value="" [selected]="!dod()">Kein Tipp</option>
-                @for (d of drivers(); track d.code) {
-                  <option [value]="d.code" [selected]="d.code === dod()">
-                    {{ d.code }} · {{ d.name }}
-                  </option>
-                }
-              </select>
-            </label>
+          <!-- Strategie -->
+          <div
+            class="strategy"
+            cdkDropList
+            id="strategy-list"
+            cdkDropListOrientation="mixed"
+            [cdkDropListData]="strategy()"
+            (cdkDropListDropped)="dropStint($event)"
+          >
+            @for (stint of strategy(); track stint.id; let i = $index) {
+              <div class="stint" cdkDrag (cdkDragEnded)="onDragEnded()">
+                <span class="stint__nr">{{ i + 1 }}</span>
+                <span class="tyre__ring tyre--{{ stint.compound }}">{{ stint.compound }}</span>
+                <button
+                  type="button"
+                  class="stint__remove"
+                  (click)="removeStint(stint.id)"
+                  [attr.aria-label]="
+                    'Stint ' + (i + 1) + ' (' + compoundName(stint.compound) + ') entfernen'
+                  "
+                >
+                  ×
+                </button>
+              </div>
+            } @empty {
+              <p class="strategy__empty muted small">Reifen hier ablegen</p>
+            }
           </div>
+
+          @if (strategy().length) {
+            <p class="strategy__summary">
+              <strong>{{ strategyString() }}</strong>
+              <span class="muted small"
+                >· {{ strategy().length - 1 }}
+                {{ strategy().length - 1 === 1 ? 'Stopp' : 'Stopps' }}</span
+              >
+            </p>
+          }
+        </div>
+
+        <div class="card">
+          <h2>Extras</h2>
+          <p class="muted small">Freiwillig, bringt aber ein paar Extrapunkte.</p>
+
+          <label class="field">
+            <span>Bold Prediction (Qualifying)</span>
+            <input
+              type="text"
+              maxlength="200"
+              placeholder="z. B. Alonso in Q3"
+              [value]="boldPrediction()"
+              (input)="setValue(boldPrediction, $event)"
+            />
+          </label>
+
+          <label class="field">
+            <span>Driver of the Day</span>
+            <select (change)="setValue(dod, $event)">
+              <option value="" [selected]="!dod()">Kein Tipp</option>
+              @for (d of drivers(); track d.code) {
+                <option [value]="d.code" [selected]="d.code === dod()">
+                  {{ d.code }} · {{ d.name }}
+                </option>
+              }
+            </select>
+          </label>
         </div>
       </div>
     </div>

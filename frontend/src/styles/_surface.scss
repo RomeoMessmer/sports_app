@@ -1,10 +1,154 @@
-// src/styles/_surface.scss
+// Gemeinsame Bausteine, damit alle Seiten gleich aussehen
+$accent: #d7263d;
+$accent-dark: #b81f33;
+$accent-soft: #fbe9ea;
+$muted: #5f5f6b;
+$border: #e5e7eb;
+$soft: #f6f6f4;
+
 @mixin surface {
-    background-color: white;
-    border: 1px solid #e5e7eb;
-    color: black;
-    border-radius: 16px;
+  background-color: white;
+  border: 1px solid $border;
+  color: black;
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+// Karten, die man anklicken kann
+@mixin lift {
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.04),
-      0 8px 24px rgba(0, 0, 0, 0.08);
+      0 12px 28px rgba(0, 0, 0, 0.14);
   }
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+  }
+}
+
+@mixin eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+// Titelkarte oben auf jeder Seite
+@mixin page-head {
+  @include surface;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 20px 24px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: $muted;
+  }
+}
+
+@mixin button-primary {
+  @include focus-ring;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 999px;
+  background: $accent;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: $accent-dark;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+@mixin button-ghost {
+  @include focus-ring;
+  padding: 10px 18px;
+  border: 1px solid $border;
+  border-radius: 999px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: $soft;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+@mixin control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid $border;
+  border-radius: 10px;
+  background: white;
+  color: black;
+  font: inherit;
+  font-size: 1rem; // kleiner zoomt iOS beim Antippen heran
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: -1px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+// Auswahlfeld mit eigenem Pfeil, der nicht am Rand klebt
+@mixin select-control {
+  @include control;
+  appearance: none;
+  padding-right: 36px;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235f5f6b' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 14px center / 11px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}

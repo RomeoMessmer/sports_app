@@ -1,0 +1,89 @@
+// Dialoge: Fehler, Abmelden, Gruppe beitreten
+@use 'surface' as *;
+
+.error-dialog {
+  // Browser-Standardstile zurücksetzen
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: min(400px, calc(100vw - 32px));
+  width: 100%;
+
+  &[open] {
+    animation: pop-in 0.18s ease-out;
+  }
+
+  &::backdrop {
+    background: rgba(15, 15, 20, 0.45);
+    backdrop-filter: blur(2px);
+    animation: fade-in 0.18s ease-out;
+  }
+}
+
+.content {
+  @include surface;
+  padding: 28px 24px 24px;
+  text-align: center;
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+}
+
+h2 {
+  margin: 0 0 20px;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+p {
+  margin: -12px 0 24px;
+  line-height: 1.5;
+  color: $muted;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+
+  button {
+    flex: 1;
+  }
+}
+
+.primary {
+  @include button-primary;
+}
+
+.secondary {
+  @include button-ghost;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-dialog[open],
+  .error-dialog::backdrop {
+    animation: none;
+  }
+}

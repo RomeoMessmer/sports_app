@@ -1,9 +1,5 @@
 @use '../../../styles/surface' as *;
 
-$accent: #d7263d;
-$muted: #5f5f6b;
-$border: #e5e7eb;
-$soft: #f6f6f4;
 $hit-bg: #e7f6ec;
 $hit-fg: #1d7a3e;
 
@@ -70,17 +66,7 @@ h2 {
 }
 
 .btn {
-  padding: 10px 18px;
-  border: 1px solid $border;
-  border-radius: 999px;
-  color: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-
-  &:hover {
-    background: $soft;
-  }
+  @include button-ghost;
 }
 
 .stats__head,

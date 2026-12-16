@@ -8,7 +8,7 @@ import { ErrorService } from '../../services/error-service';
   selector: 'app-change-password',
   imports: [ReactiveFormsModule],
   templateUrl: './change-password.html',
-  styleUrl: '../register/register.scss',
+  styleUrl: '../../../styles/_form-page.scss',
 })
 export class ChangePassword {
   private readonly auth = inject(AuthService);
