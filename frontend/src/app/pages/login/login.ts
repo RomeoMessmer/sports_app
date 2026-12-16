@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth-service';
@@ -12,6 +12,8 @@ import { ErrorService } from '../../services/error-service';
   styleUrl: './login.scss',
 })
 export class Login {
+  /** Seite, auf der es nach dem Login weitergeht, z. B. ein Einladungslink */
+  readonly returnUrl = input<string>();
   form = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -34,7 +36,7 @@ export class Login {
     const { email, password } = this.form.getRawValue();
 
     this.auth.login(email, password).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => this.router.navigateByUrl(this.returnUrl() ?? '/'),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         this.errors.show(this.messageFor(err), 'Anmeldung fehlgeschlagen');

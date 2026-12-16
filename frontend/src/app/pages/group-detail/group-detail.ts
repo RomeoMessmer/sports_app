@@ -35,10 +35,21 @@ export class GroupDetailComponent {
     () => this.group()?.nextRace?.betStatus.filter((b) => !b.hasBet).length ?? 0,
   );
 
-  copyInvite() {
+  readonly inviteCopied = signal(false);
+
+  async copyInvite() {
     const group = this.group();
     if (!group) return;
-    navigator.clipboard.writeText(`${location.origin}/groups/${group.id}/join`);
+    const link = `${location.origin}/groups/${group.id}/join`;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      // Ohne HTTPS gibt es keine Zwischenablage, dann den Link zum Kopieren anzeigen
+      window.prompt('Einladungslink kopieren:', link);
+      return;
+    }
+    this.inviteCopied.set(true);
+    setTimeout(() => this.inviteCopied.set(false), 2000);
   }
 
   getUserById(userId: number) {

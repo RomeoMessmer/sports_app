@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
@@ -12,6 +12,8 @@ import { ErrorService } from '../../services/error-service';
   styleUrl: './register.scss',
 })
 export class Register {
+  /** Seite, auf der es nach der Registrierung weitergeht, z. B. ein Einladungslink */
+  readonly returnUrl = input<string>();
   form = new FormGroup({
     username: new FormControl('', {
       nonNullable: true,
@@ -41,7 +43,7 @@ export class Register {
     this.loading.set(true);
 
     this.auth.register(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => this.router.navigateByUrl(this.returnUrl() ?? '/'),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         this.errors.show(this.messageFor(err), 'Registrierung fehlgeschlagen');

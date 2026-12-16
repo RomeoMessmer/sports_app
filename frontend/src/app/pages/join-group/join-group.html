@@ -1,5 +1,8 @@
 <section class="groups">
   <h1 class="groups__title">Gruppe beitreten</h1>
+  @if (notFound()) {
+    <p class="groups__state" role="alert">Diese Gruppe gibt es nicht mehr.</p>
+  }
   <ul class="groups__list">
     @for (group of groups(); track group.id) {
       <li>

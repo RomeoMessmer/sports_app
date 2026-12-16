@@ -47,6 +47,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/statistics/statistics').then((m) => m.Statistics),
   },
   {
+    // Einladungslink: öffnet direkt den Beitrittsdialog der Gruppe
+    path: 'groups/:id/join',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/join-group/join-group').then((m) => m.JoinGroup),
+  },
+  {
     path: 'all_groups',
     loadComponent: () => import('./pages/join-group/join-group').then((m) => m.JoinGroup),
   },

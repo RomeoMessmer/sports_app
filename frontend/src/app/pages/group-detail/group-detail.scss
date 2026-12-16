@@ -109,6 +109,10 @@ h2 {
   gap: 8px;
 }
 
+.invite {
+  min-width: 8.5rem; // springt nicht, wenn „Link kopiert“ erscheint
+}
+
 .stats-tile {
   min-height: 280px;
   display: grid; // Kachel füllt die ganze Höhe

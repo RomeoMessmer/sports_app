@@ -12,7 +12,9 @@
         @if (g.nextRace && g.lastRaces?.length) {
           <a class="btn btn--ghost" [routerLink]="['/groups', g.id, 'statistics']">Statistik</a>
         }
-        <button type="button" class="btn btn--ghost" (click)="copyInvite()">Einladen</button>
+        <button type="button" class="btn btn--ghost invite" (click)="copyInvite()">
+          <span aria-live="polite">{{ inviteCopied() ? 'Link kopiert' : 'Einladen' }}</span>
+        </button>
       </div>
     </header>
 
