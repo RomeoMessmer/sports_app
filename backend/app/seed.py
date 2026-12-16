@@ -236,7 +236,7 @@ def seed():
     today_14 = now.replace(hour=14, minute=0, second=0, microsecond=0)
 
     # Teams
-    teams = {name: Team(name=name, team_color=color) for name, color in TEAMS.items()}
+    teams = {name: Team(name=name, team_color=color.removeprefix("#")) for name, color in TEAMS.items()}
     db.session.add_all(teams.values())
 
     # Saison

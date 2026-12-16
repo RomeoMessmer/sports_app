@@ -22,7 +22,9 @@
         <section class="card next-card">
           <span class="eyebrow">Nächstes Rennen</span>
           <h2>{{ race.name }}</h2>
-          <p class="muted">Tippschluss: {{ race.deadline | date: 'EEE, d. MMM · HH:mm' }}</p>
+          <p class="muted">
+            Tippschluss: {{ race.deadline | date: 'EEEE, d. MMMM, HH:mm' : undefined : 'de' }} Uhr
+          </p>
 
           <div class="my-bet">
             @if (race.myBet?.length) {

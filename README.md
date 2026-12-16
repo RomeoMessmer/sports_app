@@ -6,8 +6,15 @@ Ein Tippspiel für die Formel 1, mit dem Freunde und Familie in eigenen Gruppen 
 
 Entstanden ist das Projekt aus unserer Tipprunde, die wir vorher per Chat geführt haben. Die alten Tipps der Saison 2026 sind importiert.
 
-<!-- TODO: 2–3 Screenshots einfügen, z. B. Gruppenseite, Tippabgabe, WM-Vergleich -->
-<!-- ![Gruppenseite](docs/screenshots/gruppe.png) -->
+## Screenshots
+
+| Gruppenseite | Tippabgabe |
+|---|---|
+| ![Gruppenseite mit nächstem Rennen, Tabelle und Tipps](docs/screenshots/gruppe.png) | ![Tippabgabe mit Top 10, Pole und schnellster Runde](docs/screenshots/tippabgabe.png) |
+| **Saisonstatistik** | **WM-Vergleich** |
+| ![Punkteverlauf der Gruppe als Liniendiagramm](docs/screenshots/statistik.png) | ![Getippte WM-Tabelle neben der echten](docs/screenshots/wm-vergleich.png) |
+
+Die Screenshots zeigen erfundene Testdaten.
 
 ## Funktionen
 

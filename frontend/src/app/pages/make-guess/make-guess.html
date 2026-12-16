@@ -97,20 +97,24 @@
 
           <label class="field">
             <span>Polesitter</span>
-            <select [value]="pole()" (change)="onSelect('pole', $event)">
-              <option value="" disabled>Choose a driver</option>
+            <select (change)="onSelect('pole', $event)">
+              <option value="" disabled [selected]="!pole()">Choose a driver</option>
               @for (d of drivers(); track d.code) {
-                <option [value]="d.code">{{ d.code }} · {{ d.name }}</option>
+                <option [value]="d.code" [selected]="d.code === pole()">
+                  {{ d.code }} · {{ d.name }}
+                </option>
               }
             </select>
           </label>
 
           <label class="field">
             <span>Fastest lap</span>
-            <select [value]="fastestLap()" (change)="onSelect('fastestLap', $event)">
-              <option value="" disabled>Choose a driver</option>
+            <select (change)="onSelect('fastestLap', $event)">
+              <option value="" disabled [selected]="!fastestLap()">Choose a driver</option>
               @for (d of drivers(); track d.code) {
-                <option [value]="d.code">{{ d.code }} · {{ d.name }}</option>
+                <option [value]="d.code" [selected]="d.code === fastestLap()">
+                  {{ d.code }} · {{ d.name }}
+                </option>
               }
             </select>
           </label>
@@ -256,20 +260,27 @@
             <li class="chip-row">
               <span class="chip-row__weight">{{ pick.weight }}<small>pts</small></span>
 
-              <select
-                [value]="pick.position ?? ''"
-                (change)="setPick(pick.weight, 'position', $event)"
-              >
-                <option value="">Pos.</option>
+              <select (change)="setPick(pick.weight, 'position', $event)">
+                <option value="" [selected]="pick.position === null">Pos.</option>
                 @for (pos of positions; track pos) {
-                  <option [value]="pos" [disabled]="positionTaken(pos, pick)">P{{ pos }}</option>
+                  <option
+                    [value]="pos"
+                    [selected]="pos === pick.position"
+                    [disabled]="positionTaken(pos, pick)"
+                  >
+                    P{{ pos }}
+                  </option>
                 }
               </select>
 
-              <select [value]="pick.driver" (change)="setPick(pick.weight, 'driver', $event)">
-                <option value="">Driver</option>
+              <select (change)="setPick(pick.weight, 'driver', $event)">
+                <option value="" [selected]="!pick.driver">Driver</option>
                 @for (d of drivers(); track d.code) {
-                  <option [value]="d.code" [disabled]="driverTaken(d.code, pick)">
+                  <option
+                    [value]="d.code"
+                    [selected]="d.code === pick.driver"
+                    [disabled]="driverTaken(d.code, pick)"
+                  >
                     {{ d.code }} · {{ d.name }}
                   </option>
                 }
@@ -284,20 +295,26 @@
 
         <label class="field">
           <span>Sprint polesitter</span>
-          <select [value]="sprintPole()" (change)="setValue(sprintPole, $event)">
-            <option value="" disabled>Choose a driver</option>
+          <select (change)="setValue(sprintPole, $event)">
+            <option value="" disabled [selected]="!sprintPole()">Choose a driver</option>
             @for (d of drivers(); track d.code) {
-              <option [value]="d.code">{{ d.code }} · {{ d.name }}</option>
+              <option [value]="d.code" [selected]="d.code === sprintPole()">
+                {{ d.code }} · {{ d.name }}
+              </option>
             }
           </select>
         </label>
 
         <label class="field">
           <span>Overperformer</span>
-          <select [value]="sprintOver()" (change)="setValue(sprintOver, $event)">
-            <option value="" disabled>Choose a driver</option>
+          <select (change)="setValue(sprintOver, $event)">
+            <option value="" disabled [selected]="!sprintOver()">Choose a driver</option>
             @for (d of drivers(); track d.code) {
-              <option [value]="d.code" [disabled]="d.code === sprintUnder()">
+              <option
+                [value]="d.code"
+                [selected]="d.code === sprintOver()"
+                [disabled]="d.code === sprintUnder()"
+              >
                 {{ d.code }} · {{ d.name }}
               </option>
             }
@@ -306,10 +323,14 @@
 
         <label class="field">
           <span>Underperformer</span>
-          <select [value]="sprintUnder()" (change)="setValue(sprintUnder, $event)">
-            <option value="" disabled>Choose a driver</option>
+          <select (change)="setValue(sprintUnder, $event)">
+            <option value="" disabled [selected]="!sprintUnder()">Choose a driver</option>
             @for (d of drivers(); track d.code) {
-              <option [value]="d.code" [disabled]="d.code === sprintOver()">
+              <option
+                [value]="d.code"
+                [selected]="d.code === sprintUnder()"
+                [disabled]="d.code === sprintOver()"
+              >
                 {{ d.code }} · {{ d.name }}
               </option>
             }
