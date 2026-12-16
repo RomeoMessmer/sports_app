@@ -9,6 +9,7 @@ from app.limiter import current_user_id, limiter, was_rejected
 from app.model_creation import create_new_group
 from app.models import User, Group, Driver, Season, DriverNumber, Race, Guess, Track
 from app.route_config.home import current_season
+from app.season_stats import group_statistics
 
 group_bp = Blueprint("group", __name__, url_prefix="/groups")
 
@@ -75,6 +76,7 @@ def get_group_data():
         "id": group.id,
         "name": group.name,
         "memberCount": len(group.users),
+        "season": season.year if season else None,
         "nextRace": next_race_data,
         "lastRaces": get_last_race_guesses(group.id, season.id) if season else [],
         "standings": group.standings or [],
@@ -482,3 +484,15 @@ def season_comparison(group_id):
             for u in group.users
         ],
     }
+
+
+@group_bp.get("/<int:group_id>/statistics")
+@jwt_required()
+def get_statistics(group_id):
+    group = db.get_or_404(Group, group_id)
+    if not is_member(group, int(get_jwt_identity())):
+        abort(403, description="User is not part of this group")
+    season = current_season()
+    if season is None:
+        abort(404, description="Keine laufende Saison")
+    return group_statistics(group, season)

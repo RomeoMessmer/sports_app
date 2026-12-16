@@ -1,0 +1,136 @@
+$text: #16161a;
+$muted: #5f5f6b;
+$grid: #e5e7eb;
+$rest: #c9c9d0;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.key {
+  flex-shrink: 0;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.key--rest {
+  background: $rest;
+}
+
+.plot {
+  position: relative;
+  height: 320px;
+}
+
+svg {
+  position: absolute; // gibt der Karte keine Breite vor, sonst könnte sie nicht schrumpfen
+  inset: 0;
+  touch-action: pan-y;
+  border-radius: 8px;
+
+  &:focus-visible {
+    outline: 2px solid $muted;
+    outline-offset: 2px;
+  }
+}
+
+.grid {
+  stroke: $grid;
+}
+
+.grid--zero {
+  stroke: #b5b5bd;
+}
+
+.axis {
+  fill: $muted;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line--rest {
+  stroke: $rest;
+  stroke-width: 1.5;
+}
+
+.crosshair {
+  stroke: #b5b5bd;
+}
+
+.dot {
+  stroke: white;
+  stroke-width: 2;
+}
+
+.end-label {
+  fill: $muted;
+  font-size: 13px;
+}
+
+.end-label__value {
+  fill: $text;
+  font-weight: 800;
+}
+
+.tooltip {
+  position: absolute;
+  top: 8px;
+  z-index: 1;
+  margin-left: 12px;
+  padding: 10px 12px;
+  border: 1px solid $grid;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+
+  p {
+    margin: 0 0 6px;
+    color: $muted;
+  }
+}
+
+.tooltip--flip {
+  margin-left: -12px;
+  transform: translateX(-100%);
+}
+
+.tooltip__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.6;
+
+  strong {
+    min-width: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}

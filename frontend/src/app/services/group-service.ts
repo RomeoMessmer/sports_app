@@ -19,6 +19,7 @@ export interface Group {
   id: number;
   name: string;
   memberCount: number;
+  season: number | null;
   nextRace: {
     round: number;
     name: string;
@@ -95,6 +96,31 @@ export interface SeasonComparisonData {
   users: { id: number; username: string; standings: Record<string, number> }[];
 }
 
+/** from und to sind Indizes in GroupStatistics.races */
+export interface Stretch {
+  from: number;
+  to: number;
+  points: number;
+}
+
+export interface MemberStatistics {
+  id: number;
+  username: string;
+  points: number[]; // pro Rennen
+  guessed: number; // Anzahl getippter Rennen
+  bestRace: Stretch | null;
+  bestStretch: Stretch | null; // drei Rennen in Folge
+  categories: Record<string, { hits: number; total: number } | undefined>;
+}
+
+export interface GroupStatistics {
+  season: number;
+  finished: boolean;
+  races: { round: number; name: string }[];
+  members: MemberStatistics[];
+  lead: { changes: number; longestLeader: number; racesLed: number } | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -143,6 +169,10 @@ export class GroupService {
 
   getSeasonComparison(groupId: number): Observable<SeasonComparisonData> {
     return this.http.get<SeasonComparisonData>(`${this.api}/${groupId}/season_comparison`);
+  }
+
+  getStatistics(groupId: number): Observable<GroupStatistics> {
+    return this.http.get<GroupStatistics>(`${this.api}/${groupId}/statistics`);
   }
 
   getAllGroups(): Observable<GroupInfo[]> {

@@ -102,6 +102,18 @@ h2 {
   gap: 16px;
 }
 
+.group-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.stats-tile {
+  min-height: 280px;
+  display: grid; // Kachel füllt die ganze Höhe
+}
+
 // --------------------------------------------------------------------------
 // Layout: oben Rennen + Tabelle, unten Tipps über volle Breite
 // --------------------------------------------------------------------------

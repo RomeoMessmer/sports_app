@@ -1,0 +1,103 @@
+@if (colored().length > 1) {
+  <ul class="legend">
+    @for (s of colored(); track s.id) {
+      <li><span class="key" [style.background]="s.color"></span>{{ s.name }}</li>
+    }
+    @if (colored().length < series().length) {
+      <li><span class="key key--rest"></span>Weitere</li>
+    }
+  </ul>
+}
+
+<div class="plot">
+  @if (width() > 0) {
+    <svg
+      [attr.width]="width()"
+      [attr.height]="height"
+      tabindex="0"
+      role="img"
+      [attr.aria-label]="label()"
+      (pointermove)="onMove($event)"
+      (pointerdown)="onMove($event)"
+      (pointerleave)="active.set(null)"
+      (focus)="setActive(points().length - 1)"
+      (blur)="active.set(null)"
+      (keydown)="onKey($event)"
+    >
+      @for (tick of ticks(); track tick) {
+        <line
+          class="grid"
+          [class.grid--zero]="tick === 0"
+          [attr.x1]="margin.left"
+          [attr.x2]="right()"
+          [attr.y1]="y(tick)"
+          [attr.y2]="y(tick)"
+        />
+        <text
+          class="axis"
+          text-anchor="end"
+          dominant-baseline="middle"
+          [attr.x]="margin.left - 8"
+          [attr.y]="y(tick)"
+        >
+          {{ tick }}
+        </text>
+      }
+      @for (tick of xTicks(); track tick.index) {
+        <text class="axis" text-anchor="middle" [attr.x]="tick.x" [attr.y]="height - 8">
+          {{ tick.label }}
+        </text>
+      }
+
+      @if (tooltip(); as t) {
+        <line
+          class="crosshair"
+          [attr.x1]="t.x"
+          [attr.x2]="t.x"
+          [attr.y1]="margin.top"
+          [attr.y2]="height - margin.bottom"
+        />
+      }
+
+      @for (line of lines(); track line.id) {
+        <path
+          class="line"
+          [class.line--rest]="!line.color"
+          [attr.d]="line.path"
+          [style.stroke]="line.color"
+        />
+      }
+
+      @for (label of endLabels(); track label.name) {
+        <text
+          class="end-label"
+          dominant-baseline="middle"
+          [attr.x]="right() + 10"
+          [attr.y]="label.y"
+        >
+          <tspan class="end-label__value">{{ label.value }}</tspan>
+          {{ label.name.length > 10 ? label.name.slice(0, 9) + '…' : label.name }}
+        </text>
+      }
+
+      @if (tooltip(); as t) {
+        @for (row of t.rows; track row.name) {
+          <circle class="dot" r="5" [attr.cx]="t.x" [attr.cy]="row.y" [style.fill]="row.color" />
+        }
+      }
+    </svg>
+
+    @if (tooltip(); as t) {
+      <div class="tooltip" [class.tooltip--flip]="t.flip" [style.left.px]="t.x" role="status">
+        <p>{{ t.title }}</p>
+        @for (row of t.rows; track row.name) {
+          <div class="tooltip__row">
+            <span class="key" [style.background]="row.color"></span>
+            <strong>{{ row.value }}</strong>
+            <span>{{ row.name }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

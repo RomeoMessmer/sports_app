@@ -29,77 +29,101 @@ from app.models import db, Group, Guess, Race
 RACE_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]  # Platz 1–10 im Rennen
 SPRINT_POINTS = [8, 7, 6, 5, 4, 3, 2, 1]  # Platz 1–8 im Sprint
 
+# Punkte im Tippspiel pro richtiger Kategorie
+HIT_POINTS = {
+    "winner": 25,
+    "top10_all": 100, "top10_8": 8, "top10_6": 6,
+    "podium_exact": 18, "podium_any": 15,
+    "pole": 12,
+    "fastest_lap": 10,
+    "pit_strategy": 2,
+    "dotd": 1,
+    "bold_prediction": 4,
+    "sprint_pole": 8,
+    "chip_1": 1, "chip_2": 2, "chip_3": 3, "chip_4": 4, "chip_5": 5,
+    "sprint_overperformer": 7, "sprint_underperformer": 6,
+}
+
 
 # --------------------------------------------------------------------------- #
 # Punkte für einen einzelnen Tipp (reine Funktionen, leicht zu testen)
 # --------------------------------------------------------------------------- #
 
 
-def score_race_guess(guess: dict, result: dict, judgments: dict) -> int:
-    points = 0
+def race_hits(guess: dict, result: dict, judgments: dict) -> dict[str, bool]:
+    """
+    Welche Kategorien eines Renn-Tipps waren richtig? Grundlage für Punkte und Statistik.
+
+    Enthalten sind nur Kategorien, die sich entscheiden lassen: Fehlt der Tipp, das
+    Ergebnis oder die Bewertung durch den Admin, fehlt auch der Eintrag.
+    """
     actual = result.get("top10") or []
     guessed = guess.get("top10") or []
     if not actual or len(guessed) != 10:
-        return 0
+        return {}
 
-    # Sieger richtig
-    if guessed[0] == actual[0]:
-        points += 25
+    correct = len(set(guessed) & set(actual))  # Reihenfolge egal
+    podium_exact = guessed[:3] == actual[:3]
+    hits = {
+        "winner": guessed[0] == actual[0],
+        # Nur die beste Stufe zählt
+        "top10_all": correct == 10,
+        "top10_8": 8 <= correct < 10,
+        "top10_6": 6 <= correct < 8,
+        "podium_exact": podium_exact,
+        "podium_any": not podium_exact and set(guessed[:3]) == set(actual[:3]),
+    }
 
-    # Wie viele getippte Fahrer sind überhaupt in den Top 10?
-    correct = len(set(guessed) & set(actual))
-    if correct == 10:
-        points += 100
-    elif correct >= 8:
-        points += 8
-    elif correct >= 6:
-        points += 6
-
-    # Podium: exakt richtig oder richtige drei Fahrer in falscher Reihenfolge
-    if guessed[:3] == actual[:3]:
-        points += 18
-    elif set(guessed[:3]) == set(actual[:3]):
-        points += 15
-
-    if guess.get("pole") and guess["pole"] == result.get("pole"):
-        points += 12
-    if guess.get("fastestLap") and guess["fastestLap"] == result.get("fastest_lap"):
-        points += 10
-    if guess.get("pitStrategy") and guess["pitStrategy"] in (result.get("pit_strategies") or []):
-        points += 2
+    if guess.get("pole") and result.get("pole"):
+        hits["pole"] = guess["pole"] == result["pole"]
+    if guess.get("fastestLap") and result.get("fastest_lap"):
+        hits["fastest_lap"] = guess["fastestLap"] == result["fastest_lap"]
+    if guess.get("pitStrategy") and result.get("pit_strategies"):
+        hits["pit_strategy"] = guess["pitStrategy"] in result["pit_strategies"]
 
     # Driver of the Day: wenn im Ergebnis eingetragen automatisch, sonst per Bewertung
     if result.get("dod"):
-        if guess.get("dod") == result["dod"]:
-            points += 1
-    elif judgments.get("dotd"):
-        points += 1
+        if guess.get("dod"):
+            hits["dotd"] = guess["dod"] == result["dod"]
+    elif judgments.get("dotd") is not None:
+        hits["dotd"] = judgments["dotd"]
 
-    if judgments.get("bold_prediction"):
-        points += 4
+    if judgments.get("bold_prediction") is not None:
+        hits["bold_prediction"] = judgments["bold_prediction"]
 
-    return points
+    return hits
+
+
+def sprint_hits(guess: dict, result: dict, judgments: dict) -> dict[str, bool]:
+    """Wie race_hits, für den Sprint. Die Chips heißen "chip_1" bis "chip_5"."""
+    sprint = result.get("sprint_results") or []
+    if not sprint:
+        return {}
+
+    hits = {}
+    if guess.get("pole") and result.get("sprint_pole"):
+        hits["sprint_pole"] = guess["pole"] == result["sprint_pole"]
+
+    for weight, (position, driver) in (guess.get("picks") or {}).items():
+        hits[f"chip_{weight}"] = 1 <= position <= len(sprint) and sprint[position - 1] == driver
+
+    for key in ("sprint_overperformer", "sprint_underperformer"):
+        if judgments.get(key) is not None:
+            hits[key] = judgments[key]
+
+    return hits
+
+
+def points_for(hits: dict[str, bool]) -> int:
+    return sum(HIT_POINTS[category] for category, hit in hits.items() if hit)
+
+
+def score_race_guess(guess: dict, result: dict, judgments: dict) -> int:
+    return points_for(race_hits(guess, result, judgments))
 
 
 def score_sprint_guess(guess: dict, result: dict, judgments: dict) -> int:
-    sprint = result.get("sprint_results") or []
-    if not sprint:
-        return 0
-
-    points = 0
-    if guess.get("pole") and guess["pole"] == result.get("sprint_pole"):
-        points += 8
-
-    for weight, (position, driver) in (guess.get("picks") or {}).items():
-        if 1 <= position <= len(sprint) and sprint[position - 1] == driver:
-            points += int(weight)
-
-    if judgments.get("sprint_overperformer"):
-        points += 7
-    if judgments.get("sprint_underperformer"):
-        points += 6
-
-    return points
+    return points_for(sprint_hits(guess, result, judgments))
 
 
 def add_to_user_standings(standings: dict, guess: Guess, result: dict) -> None:

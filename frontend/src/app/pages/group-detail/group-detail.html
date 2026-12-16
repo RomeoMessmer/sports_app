@@ -8,7 +8,12 @@
           {{ g.memberCount }} {{ g.memberCount === 1 ? 'Mitglied' : 'Mitglieder' }}
         </p>
       </div>
-      <button type="button" class="btn btn--ghost" (click)="copyInvite()">Einladen</button>
+      <div class="group-head__actions">
+        @if (g.nextRace && g.lastRaces?.length) {
+          <a class="btn btn--ghost" [routerLink]="['/groups', g.id, 'statistics']">Statistik</a>
+        }
+        <button type="button" class="btn btn--ghost" (click)="copyInvite()">Einladen</button>
+      </div>
     </header>
 
     <div class="group-grid">
@@ -59,6 +64,14 @@
             <p class="muted small">Noch {{ missingBets() }} offen</p>
           }
         </section>
+      } @else if (g.lastRaces?.length) {
+        <!-- Saison beendet: Statistik statt nächstem Rennen -->
+        <app-image-tile
+          class="next-card stats-tile"
+          image="tiles/statistics.svg"
+          [title]="'Saisonstatistik ' + g.season"
+          [link]="'/groups/' + g.id + '/statistics'"
+        />
       }
 
       <!-- Oben rechts: Tabelle -->
@@ -81,7 +94,7 @@
             </thead>
             <tbody>
               @for (s of g.standings; track s.user_id; let i = $index) {
-                <tr [class.is-me]="s.user_id === currentUserId">
+                <tr [class.is-me]="s.user_id === currentUserId()">
                   <td class="rank">{{ i + 1 }}</td>
                   <td>{{ s.username }}</td>
                   <td class="num strong">{{ s.points }}</td>
@@ -139,7 +152,7 @@
             </li>
 
             @for (bet of last.bets; track bet.userId) {
-              <li class="bets__row" [class.is-me]="bet.userId === currentUserId">
+              <li class="bets__row" [class.is-me]="bet.userId === currentUserId()">
                 <span class="bets__name">{{ getUserById(bet.userId) }}</span>
                 <span class="bets__picks">
                   @if (bet.picks; as picks) {

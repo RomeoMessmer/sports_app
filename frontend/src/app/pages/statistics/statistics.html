@@ -1,0 +1,259 @@
+<section class="stats">
+  <header class="card stats__head">
+    <div>
+      <p class="eyebrow">Saison {{ data()?.season }}</p>
+      <h1>Statistik</h1>
+      @if (data(); as d) {
+        <p class="muted">
+          {{ d.finished ? 'Saison beendet' : 'Laufende Saison' }} · {{ d.races.length }} Rennen
+          ausgewertet
+        </p>
+      }
+    </div>
+    <a class="btn" [routerLink]="['/groups', id()]">Zur Gruppe</a>
+  </header>
+
+  @if (resource.error()) {
+    <p class="state">
+      Die Statistik konnte nicht geladen werden.
+      <button type="button" class="link-btn" (click)="resource.reload()">Erneut versuchen</button>
+    </p>
+  } @else if (!data()) {
+    <p class="state">Lade Statistik…</p>
+  } @else if (!data()!.races.length) {
+    <p class="state">Nach dem ersten Rennen gibt es hier etwas zu sehen.</p>
+  } @else {
+    <nav class="card switch" aria-label="Statistik auswählen">
+      <button
+        type="button"
+        class="user-chip"
+        [class.active]="!selected()"
+        [attr.aria-pressed]="!selected()"
+        (click)="selectedId.set(null)"
+      >
+        Gruppe
+      </button>
+      @for (m of members(); track m.id) {
+        <button
+          type="button"
+          class="user-chip"
+          [class.active]="selected()?.id === m.id"
+          [attr.aria-pressed]="selected()?.id === m.id"
+          (click)="selectedId.set(m.id)"
+        >
+          {{ m.username }}
+          @if (m.id === currentUserId()) {
+            <small>(du)</small>
+          }
+        </button>
+      }
+    </nav>
+
+    @if (selected(); as m) {
+      <!-- Einzelner Spieler -->
+      <div class="tiles">
+        <div class="tile">
+          <span>Gesamt</span>
+          <strong>{{ m.total }}</strong>
+          <small>Platz {{ m.rank }} von {{ members().length }}</small>
+        </div>
+        <div class="tile">
+          <span>Schnitt pro Rennen</span>
+          <strong>{{ formatAverage(m.average) }}</strong>
+          <small>{{ m.guessed }} von {{ data()!.races.length }} Rennen getippt</small>
+        </div>
+        <div class="tile">
+          <span>Bestes Rennen</span>
+          <strong>{{ m.bestRace?.points ?? '–' }}</strong>
+          <small>{{ m.bestRace ? raceLabel(m.bestRace) : 'Noch keine Punkte' }}</small>
+        </div>
+        <div class="tile">
+          <span>Beste 3 Rennen in Folge</span>
+          <strong>{{ m.bestStretch?.points ?? '–' }}</strong>
+          <small>{{ m.bestStretch ? raceLabel(m.bestStretch) : 'Noch keine Serie' }}</small>
+        </div>
+      </div>
+
+      <div class="rate-grid">
+        @for (group of categoryGroups(); track group.title) {
+          <section class="card">
+            <h2>{{ group.title }}</h2>
+            @if (group.hint) {
+              <p class="muted small">{{ group.hint }}</p>
+            }
+            <ul class="rates">
+              @for (item of group.items; track item.key) {
+                <li>
+                  <span>{{ item.label }}</span>
+                  @if (m.categories[item.key]; as c) {
+                    <span class="rates__value">
+                      <strong>{{ percent(m, item.key) }} %</strong>
+                      <small>{{ c.hits }} von {{ c.total }}</small>
+                    </span>
+                    <span class="bar" aria-hidden="true">
+                      <span
+                        [style.width.%]="(c.hits / c.total) * 100"
+                        [style.background]="m.color"
+                      ></span>
+                    </span>
+                  } @else {
+                    <span class="rates__value"><small>kein Tipp</small></span>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    } @else {
+      <!-- Gruppe -->
+      <section class="card">
+        <div class="card__head">
+          <h2>Saisonverlauf</h2>
+          <div class="toggle" role="group" aria-label="Darstellung">
+            <button
+              type="button"
+              [class.active]="mode() === 'points'"
+              [attr.aria-pressed]="mode() === 'points'"
+              (click)="mode.set('points')"
+            >
+              Punkte
+            </button>
+            <button
+              type="button"
+              [class.active]="mode() === 'gap'"
+              [attr.aria-pressed]="mode() === 'gap'"
+              (click)="mode.set('gap')"
+            >
+              Rückstand
+            </button>
+          </div>
+        </div>
+        @if (data()!.lead; as lead) {
+          <p class="muted chart-note">
+            {{ lead.changes }} Führungswechsel · am längsten vorn: {{ leaderName() }} ({{
+              lead.racesLed
+            }}
+            von {{ data()!.races.length }} Rennen)
+          </p>
+        }
+        <app-line-chart
+          [points]="chartPoints()"
+          [series]="series()"
+          [label]="
+            mode() === 'points'
+              ? 'Gesamtpunkte aller Mitglieder nach jedem Rennen'
+              : 'Rückstand aller Mitglieder auf die Spitze nach jedem Rennen'
+          "
+        />
+        <details>
+          <summary>Als Tabelle anzeigen</summary>
+          <div class="table-scroll table-scroll--tall">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rennen</th>
+                  @for (m of members(); track m.id) {
+                    <th class="num">{{ m.username }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (race of data()!.races; track race.round; let i = $index) {
+                  <tr>
+                    <td>R{{ race.round }} {{ race.name }}</td>
+                    @for (m of members(); track m.id) {
+                      <td class="num">
+                        {{ m.cumulative[i] }} <small class="muted">+{{ m.points[i] }}</small>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Bestleistungen</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Spieler</th>
+                <th class="num">Gesamt</th>
+                <th class="num">Schnitt</th>
+                <th>Bestes Rennen</th>
+                <th>Beste 3 in Folge</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of members(); track m.id) {
+                <tr>
+                  <td class="strong">{{ m.username }}</td>
+                  <td class="num">{{ m.total }}</td>
+                  <td class="num">{{ formatAverage(m.average) }}</td>
+                  @for (best of [m.bestRace, m.bestStretch]; track $index) {
+                    <td>
+                      @if (best) {
+                        <strong>{{ best.points }}</strong>
+                        <small class="muted"> {{ raceLabel(best) }}</small>
+                      } @else {
+                        –
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Trefferquoten</h2>
+        <p class="muted small">
+          Anteil richtiger Tipps. Gezählt wird nur, was getippt und schon entschieden ist. Bei den
+          Top 10 zählt jedes Rennen nur in einer Stufe, die Reihenfolge ist egal.
+        </p>
+        <div class="table-scroll">
+          <table class="rates-table">
+            <thead>
+              <tr>
+                <th>Kategorie</th>
+                @for (m of members(); track m.id) {
+                  <th class="num">{{ m.username }}</th>
+                }
+              </tr>
+            </thead>
+            @for (group of categoryGroups(); track group.title) {
+              <tbody>
+                <tr class="group-row">
+                  <th [attr.colspan]="members().length + 1" scope="rowgroup">{{ group.title }}</th>
+                </tr>
+                @for (item of group.items; track item.key) {
+                  <tr>
+                    <td>{{ item.label }}</td>
+                    @for (m of members(); track m.id) {
+                      <td class="num">
+                        @if (m.categories[item.key]; as c) {
+                          <span class="rate" [class.rate--best]="isBest(m, item.key)"
+                            >{{ percent(m, item.key) }} %</span
+                          >
+                          <small class="muted">{{ c.hits }}/{{ c.total }}</small>
+                        } @else {
+                          <span class="muted">–</span>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            }
+          </table>
+        </div>
+      </section>
+    }
+  }
+</section>

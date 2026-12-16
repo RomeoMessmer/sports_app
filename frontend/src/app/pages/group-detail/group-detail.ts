@@ -2,7 +2,9 @@ import { Component, computed, inject, input, numberAttribute, signal } from '@an
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { AuthService } from '../../services/auth-service';
 import { Bet, Driver, Group, GroupService } from '../../services/group-service';
+import { ImageTile } from '../../shared/image-tile/image-tile';
 
 export interface RaceToShow {
   round: number;
@@ -12,14 +14,15 @@ export interface RaceToShow {
 }
 @Component({
   selector: 'app-group-detail',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, ImageTile, RouterLink],
   templateUrl: './group-detail.html',
   styleUrl: './group-detail.scss',
 })
 export class GroupDetailComponent {
   readonly id = input.required({ transform: numberAttribute });
   readonly groupService = inject(GroupService);
-  readonly currentUserId = 2; // später aus dem AuthService
+  private readonly auth = inject(AuthService);
+  readonly currentUserId = computed(() => this.auth.user()?.id ?? null);
 
   readonly groupResource = rxResource({
     params: () => this.id(),
@@ -83,7 +86,7 @@ export class GroupDetailComponent {
 
   /** Hat der eingeloggte User für das nächste Rennen schon getippt? */
   readonly hasBet = computed(() => {
-    const userId = this.currentUserId;
+    const userId = this.currentUserId();
     const status = this.group()?.nextRace?.betStatus;
     if (userId === null || !status) return false;
     return status.some((member) => member.id === userId && member.hasBet);

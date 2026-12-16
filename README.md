@@ -18,6 +18,7 @@ Entstanden ist das Projekt aus unserer Tipprunde, die wir vorher per Chat gefüh
 - **Admin-Seite:** Admins bewerten unter `/admin` Bold Predictions sowie Over- und Underperformer und tragen den Driver of the Day ein. Danach werden Punkte und Tabellen neu berechnet.
 - **Konten:** Registrierung nur mit Einladungscode, Passwort änderbar. Ein Passwortwechsel meldet alle anderen Geräte ab.
 - **Tippeinsicht:** pro Rennen die Tipps aller Mitglieder neben dem echten Ergebnis, Treffer markiert.
+- **Saisonstatistik:** Punkteverlauf der Gruppe als Liniendiagramm, dazu Bestleistungen und Trefferquoten pro Kategorie, für die Gruppe und jeden Spieler einzeln.
 - **WM-Vergleich:** Aus den Tipps jedes Spielers entsteht eine eigene Fahrer-WM, die am Saisonende mit der echten verglichen wird.
 
 ## Tech-Stack
@@ -53,12 +54,13 @@ backend/
     auth/             # Registrierung, Login (JWT)
     route_config/     # API-Endpoints für Startseite, Gruppen, Tipps und Admin
     scoring.py        # Punkteauswertung
+    season_stats.py   # Saisonstatistik einer Gruppe
     results.py        # Ergebnisabruf über FastF1
     cli.py            # CLI-Befehle
     seed.py           # Testdaten
     load_data.py      # Import der alten Tipps aus dem Chat
     migrations/       # Alembic-Migrationen
-  tests/              # pytest: Punkteauswertung, Tippabgabe, Konten und Admin-API
+  tests/              # pytest: Punkteauswertung, Statistik, Tippabgabe, Konten und Admin-API
 frontend/
   src/app/
     core/             # Header
