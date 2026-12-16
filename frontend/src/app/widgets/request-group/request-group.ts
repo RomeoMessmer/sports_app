@@ -5,15 +5,17 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
-import { FormControl, Validators, ɵInternalFormsSharedModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GroupService } from '../../services/group-service';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-request-group',
-  imports: [ɵInternalFormsSharedModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './request-group.html',
   styleUrl: './request-group.scss',
 })
@@ -26,7 +28,8 @@ export class RequestGroup {
   has_password = input(false);
 
   closed = output<void>();
-  retry = output<void>();
+  readonly error = signal('');
+  readonly loading = signal(false);
 
   private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -39,14 +42,25 @@ export class RequestGroup {
   }
 
   onAccept() {
+    if (this.has_password() && this.password.invalid) {
+      this.error.set('Bitte gib das Gruppenpasswort ein.');
+      return;
+    }
+
+    this.loading.set(true);
+    this.error.set('');
     this.groupService.joinGroup(this.group_id(), this.password.value).subscribe({
       next: () => {
         this.close();
         this.router.navigate(['/groups', this.group_id()]);
       },
-      error: () => {
-        this.retry.emit();
-        this.close();
+      error: (err: HttpErrorResponse) => {
+        // Dialog bleibt offen, damit man es direkt noch einmal versuchen kann
+        this.loading.set(false);
+        this.error.set(
+          (err.status !== 0 && err.error?.message) ||
+            'Der Beitritt hat nicht geklappt. Bitte versuche es später erneut.',
+        );
       },
     });
   }

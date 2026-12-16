@@ -32,7 +32,7 @@ SPRINT_POINTS = [8, 7, 6, 5, 4, 3, 2, 1]  # Platz 1–8 im Sprint
 # Punkte im Tippspiel pro richtiger Kategorie
 HIT_POINTS = {
     "winner": 25,
-    "top10_all": 100, "top10_8": 8, "top10_6": 6,
+    "top10_exact": 1000, "top10_all": 100, "top10_8": 8, "top10_6": 6,
     "podium_exact": 18, "podium_any": 15,
     "pole": 12,
     "fastest_lap": 10,
@@ -63,11 +63,13 @@ def race_hits(guess: dict, result: dict, judgments: dict) -> dict[str, bool]:
         return {}
 
     correct = len(set(guessed) & set(actual))  # Reihenfolge egal
+    top10_exact = guessed == actual
     podium_exact = guessed[:3] == actual[:3]
     hits = {
         "winner": guessed[0] == actual[0],
         # Nur die beste Stufe zählt
-        "top10_all": correct == 10,
+        "top10_exact": top10_exact,
+        "top10_all": correct == 10 and not top10_exact,
         "top10_8": 8 <= correct < 10,
         "top10_6": 6 <= correct < 8,
         "podium_exact": podium_exact,

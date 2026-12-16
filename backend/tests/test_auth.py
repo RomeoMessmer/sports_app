@@ -116,3 +116,16 @@ def test_group_passwords_cannot_be_guessed_endlessly(client, data):
                          headers=headers).status_code for i in range(11)]
     assert codes == [403] * 10 + [429]
     assert User.query.filter_by(username="outsider").one().groups == []
+
+
+def test_join_group_with_password(client, data):
+    from werkzeug.security import generate_password_hash
+    data["group"].password = generate_password_hash("geheim")
+    db.session.commit()
+    headers = auth(data["outsider"])
+    listed = client.get("/groups/all_groups", headers=headers).get_json()["groups"][0]
+    assert listed["password"] is True  # danach entscheidet das Frontend, ob es nach dem Passwort fragt
+    wrong = client.post("/groups/join_group", json={"groupId": data["group"].id, "password": ""}, headers=headers)
+    assert (wrong.status_code, wrong.get_json()["message"]) == (403, "Das Gruppenpasswort ist falsch")
+    right = client.post("/groups/join_group", json={"groupId": data["group"].id, "password": "geheim"}, headers=headers)
+    assert right.status_code == 201

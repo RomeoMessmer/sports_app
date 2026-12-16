@@ -159,7 +159,8 @@ Die Tests decken die Punkteregeln, die Admin-Bewertung und die Tippabgabe ab (Um
 | Tipp | Punkte |
 |---|---|
 | Sieger richtig | 25 |
-| Alle 10 Fahrer der Top 10 getippt (Reihenfolge egal) | 100 |
+| Top 10 exakt richtig | 1000 |
+| Alle 10 Fahrer der Top 10 richtig, Reihenfolge falsch | 100 |
 | mindestens 8 bzw. 6 Fahrer der Top 10 getippt | 8 bzw. 6 |
 | Podium exakt richtig | 18 |
 | Podium-Fahrer richtig, Reihenfolge falsch | 15 |

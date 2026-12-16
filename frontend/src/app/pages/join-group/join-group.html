@@ -23,7 +23,7 @@
 @if (selected(); as g) {
   <app-request-group
     [group_id]="g.id"
-    [has_password]="selected()!.password == 'True' ? true : false"
+    [has_password]="g.password"
     [group_name]="g.name"
     (closed)="selected.set(null)"
   />

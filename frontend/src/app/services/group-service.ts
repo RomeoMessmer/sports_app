@@ -12,7 +12,7 @@ export interface GroupInfo {
   id: number;
   name: string;
   members: number;
-  password?: string;
+  password: boolean; // true = Beitritt nur mit Passwort
 }
 
 export interface Group {

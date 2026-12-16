@@ -10,12 +10,26 @@
 
     <h2 id="error-title">Möchtest du der Gruppe „{{ group_name() }}“ beitreten?</h2>
 
-    <div class="actions">
+    <form (submit)="$event.preventDefault(); onAccept()">
       @if (has_password()) {
-        <input type="password" placeholder="Passwort" formControlName="password" />
+        <input
+          type="password"
+          class="password"
+          placeholder="Gruppenpasswort"
+          aria-label="Gruppenpasswort"
+          autocomplete="off"
+          autofocus
+          [formControl]="password"
+        />
       }
-      <button type="button" class="primary" (click)="onAccept()" autofocus>Beitreten</button>
-      <button type="button" class="secondary" (click)="close()" autofocus>Abbrechen</button>
-    </div>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="loading()">Beitreten</button>
+        <button type="button" class="secondary" (click)="close()">Abbrechen</button>
+      </div>
+    </form>
   </div>
 </dialog>

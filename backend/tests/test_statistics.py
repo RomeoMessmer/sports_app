@@ -64,8 +64,8 @@ def test_points_per_race_and_season_state(client, season):
     assert [race["round"] for race in stats["races"]] == [1, 2, 3]
     assert stats["finished"] is False
     member = stats["members"][0]
-    # Rennen 1: 25+100+18+12+2+1+4, Sprint 8+5+4. Rennen 2: 8+15+10. Rennen 3: nicht getippt
-    assert member["points"] == [179, 33, 0]
+    # Rennen 1: 25+1000+18+12+2+1+4, Sprint 8+5+4. Rennen 2: 8+15+10. Rennen 3: nicht getippt
+    assert member["points"] == [1079, 33, 0]
     assert member["guessed"] == 2
     assert sum(member["points"]) == season["group"].standings[0]["points"]
 
@@ -77,7 +77,7 @@ def test_points_per_race_and_season_state(client, season):
 def test_categories_count_only_decided_guesses(client, season):
     categories = member_stats(client, season)["members"][0]["categories"]
     expected = {
-        "winner": (1, 2), "top10_all": (1, 2), "top10_8": (1, 2), "top10_6": (0, 2),
+        "winner": (1, 2), "top10_exact": (1, 2), "top10_all": (0, 2), "top10_8": (1, 2), "top10_6": (0, 2),
         "podium_exact": (1, 2), "podium_any": (1, 2), "pole": (1, 2), "fastest_lap": (1, 2),
         "pit_strategy": (1, 2),
         "dotd": (1, 1),  # beim zweiten Rennen nicht getippt

@@ -51,6 +51,34 @@
     color: #4b5563;
   }
   
+  form {
+    margin-top: 16px;
+  }
+
+  .password {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: white;
+    color: #1b1b1f;
+    font: inherit;
+    font-size: 16px; // kleiner zoomt iOS beim Antippen heran
+
+    &:focus-visible {
+      outline: 2px solid #d7263d;
+      outline-offset: 1px;
+    }
+  }
+
+  .error {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #b81f33;
+  }
+
   .actions {
     display: flex;
     gap: 8px;

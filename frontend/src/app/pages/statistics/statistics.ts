@@ -20,9 +20,10 @@ const COLORS = [
 const CATEGORY_GROUPS: { title: string; hint?: string; items: [key: string, label: string][] }[] = [
   {
     title: 'Top 10',
-    hint: 'Richtige Fahrer, Reihenfolge egal. Jedes Rennen zählt nur in einer Stufe.',
+    hint: 'Anzahl der richtigen Fahrer. Jedes Rennen zählt nur in der besten Stufe.',
     items: [
-      ['top10_all', '10 von 10'],
+      ['top10_exact', 'Top 10 exakt'],
+      ['top10_all', '10 von 10, falsche Reihenfolge'],
       ['top10_8', '8–9 von 10'],
       ['top10_6', '6–7 von 10'],
     ],
@@ -57,7 +58,7 @@ const CATEGORY_GROUPS: { title: string; hint?: string; items: [key: string, labe
 ];
 
 /** Untere Stufen: Ein höherer Anteil ist hier nicht besser, deshalb nie hervorheben */
-const LOWER_TIERS = new Set(['top10_8', 'top10_6', 'podium_any']);
+const LOWER_TIERS = new Set(['top10_all', 'top10_8', 'top10_6', 'podium_any']);
 
 interface Member extends MemberStatistics {
   total: number;

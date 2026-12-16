@@ -15,8 +15,13 @@ def race_guess(top10, **extra):
     return {"top10": top10, "pole": None, "fastestLap": None, "pitStrategy": [], **extra}
 
 
-def test_perfect_top10_gets_winner_all_ten_and_exact_podium():
-    assert score_race_guess(race_guess(ACTUAL), RESULT, {}) == 25 + 100 + 18
+def test_perfect_top10_gets_jackpot_winner_and_exact_podium():
+    assert score_race_guess(race_guess(ACTUAL), RESULT, {}) == 25 + 1000 + 18
+
+
+def test_all_ten_drivers_in_wrong_order():
+    guess = ACTUAL[:8] + [ACTUAL[9], ACTUAL[8]]  # nur P9 und P10 vertauscht
+    assert score_race_guess(race_guess(guess), RESULT, {}) == 25 + 100 + 18
 
 
 def test_podium_in_wrong_order():
