@@ -10,7 +10,18 @@
         </p>
       }
     </div>
-    <a class="btn" [routerLink]="['/groups', id()]">Zur Gruppe</a>
+    <div class="stats__actions">
+      @if (data(); as d) {
+        @if (d.seasons.length > 1) {
+          <select class="btn season-select" aria-label="Saison" (change)="selectSeason($event)">
+            @for (year of d.seasons; track year) {
+              <option [value]="year" [selected]="year === d.season">Saison {{ year }}</option>
+            }
+          </select>
+        }
+      }
+      <a class="btn" [routerLink]="['/groups', id()]">Zur Gruppe</a>
+    </div>
   </header>
 
   @if (resource.error()) {

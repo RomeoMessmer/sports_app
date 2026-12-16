@@ -9,7 +9,7 @@ from app.limiter import current_user_id, limiter, was_rejected
 from app.model_creation import create_new_group
 from app.models import User, Group, Driver, Season, DriverNumber, Race, Guess, Track
 from app.route_config.home import current_season
-from app.season_stats import group_statistics
+from app.season_stats import group_statistics, seasons_with_statistics
 
 group_bp = Blueprint("group", __name__, url_prefix="/groups")
 
@@ -79,6 +79,7 @@ def get_group_data():
         "name": group.name,
         "memberCount": len(group.users),
         "season": season.year if season else None,
+        "hasStatistics": bool(seasons_with_statistics(group)),
         "nextRace": next_race_data,
         "lastRaces": get_last_race_guesses(group.id, season.id, to_code) if season else [],
         "standings": group.standings or [],
@@ -499,7 +500,13 @@ def get_statistics(group_id):
     group = db.get_or_404(Group, group_id)
     if not is_member(group, int(get_jwt_identity())):
         abort(403, description="Du bist kein Mitglied dieser Gruppe")
-    season = current_season()
+
+    seasons = seasons_with_statistics(group)
+    year = request.args.get("season", type=int)
+    if year is not None:
+        season = next((s for s in seasons if s.year == year), None)
+    else:  # vor dem ersten Rennen einer neuen Saison ist das noch die alte
+        season = seasons[0] if seasons else current_season()
     if season is None:
-        abort(404, description="Keine laufende Saison")
+        abort(404, description="Für diese Saison gibt es keine Statistik")
     return group_statistics(group, season)

@@ -92,6 +92,27 @@ h2 {
   gap: 12px 16px;
 }
 
+.stats__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-select {
+  appearance: none;
+  padding-right: 38px;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235f5f6b' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 16px center / 11px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $soft;
+  }
+}
+
 // ------------------------------------------------------------------ Auswahl
 
 .switch {

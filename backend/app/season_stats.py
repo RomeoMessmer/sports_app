@@ -6,10 +6,21 @@ damit Statistik und Tabelle immer zusammenpassen.
 """
 from itertools import accumulate
 
+from app.database import db
 from app.models import Group, Guess, Race, Season
 from app.scoring import race_hits, sprint_hits
 
 STRETCH = 3  # Länge der besten Serie in Rennen
+
+
+def seasons_with_statistics(group: Group) -> list[Season]:
+    """Saisons mit Ergebnissen, die neueste zuerst. Alte nur, wenn die Gruppe damals getippt hat."""
+    raced = {season_id for (season_id,) in db.session.query(Race.season).filter(Race.finished.is_(True)).distinct()}
+    guessed = {season_id for (season_id,) in db.session.query(Guess.season_id).filter_by(group_id=group.id).distinct()}
+    return [
+        season for season in Season.query.order_by(Season.year.desc())
+        if season.id in raced and (not season.finished or season.id in guessed)
+    ]
 
 
 def group_statistics(group: Group, season: Season) -> dict:
@@ -22,6 +33,9 @@ def group_statistics(group: Group, season: Season) -> dict:
         for guess in Guess.query.filter_by(group_id=group.id, season_id=season.id)
         if guess.race_guess or guess.sprint_guess
     }
+    if season.finished:  # wer erst später beigetreten ist, gehört nicht in eine alte Saison
+        took_part = {user_id for user_id, _ in guesses}
+        users = [user for user in users if user.id in took_part]
     members = [
         {"id": user.id, "username": user.username,
          **member_statistics(races, [guesses.get((user.id, race.id)) for race in races])}
@@ -29,6 +43,7 @@ def group_statistics(group: Group, season: Season) -> dict:
     ]
     return {
         "season": season.year,
+        "seasons": [s.year for s in seasons_with_statistics(group)],
         "finished": bool(races) and len(races) == len(all_races),
         "races": [{"round": race.round, "name": race.get_race_name} for race in races],
         "members": members,

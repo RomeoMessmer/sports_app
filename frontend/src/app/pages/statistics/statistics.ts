@@ -1,8 +1,21 @@
-import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  numberAttribute,
+  signal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
-import { GroupService, MemberStatistics, Stretch } from '../../services/group-service';
+import {
+  GroupService,
+  GroupStatistics,
+  MemberStatistics,
+  Stretch,
+} from '../../services/group-service';
 import { LineChart, LineSeries } from '../../shared/line-chart/line-chart';
 
 /** Feste Reihenfolge, auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft – nicht umsortieren */
@@ -77,16 +90,28 @@ interface Member extends MemberStatistics {
 export class Statistics {
   /** Gruppen-ID aus der Route groups/:id/statistics */
   readonly id = input.required({ transform: numberAttribute });
+  /** Ausgewählte Saison aus der URL (?season=2026) */
+  readonly season = input<string>();
 
   private readonly groupService = inject(GroupService);
+  private readonly router = inject(Router);
   readonly currentUserId = computed(() => this.auth.user()?.id ?? null);
   private readonly auth = inject(AuthService);
 
   readonly resource = rxResource({
-    params: () => this.id(),
-    stream: ({ params }) => this.groupService.getStatistics(params),
+    params: () => ({ id: this.id(), season: this.season() }),
+    stream: ({ params }) => this.groupService.getStatistics(params.id, params.season),
   });
-  readonly data = computed(() => (this.resource.hasValue() ? this.resource.value() : null));
+  /** Beim Saisonwechsel bleibt die alte Anzeige stehen, bis die neue geladen ist */
+  readonly data = linkedSignal<GroupStatistics | null, GroupStatistics | null>({
+    source: () => (this.resource.hasValue() ? this.resource.value() : null),
+    computation: (loaded, previous) => loaded ?? previous?.value ?? null,
+  });
+
+  selectSeason(event: Event) {
+    const season = (event.target as HTMLSelectElement).value;
+    this.router.navigate([], { queryParams: { season }, replaceUrl: true });
+  }
 
   /** null = Gruppenstatistik, sonst User-ID */
   readonly selectedId = signal<number | null>(null);

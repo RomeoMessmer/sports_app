@@ -25,7 +25,7 @@ Die Screenshots zeigen erfundene Testdaten.
 - **Admin-Seite:** Admins bewerten unter `/admin` Bold Predictions sowie Over- und Underperformer und tragen den Driver of the Day ein. Danach werden Punkte und Tabellen neu berechnet.
 - **Konten:** Registrierung nur mit Einladungscode, Passwort änderbar. Ein Passwortwechsel meldet alle anderen Geräte ab.
 - **Tippeinsicht:** pro Rennen die Tipps aller Mitglieder neben dem echten Ergebnis, Treffer markiert.
-- **Saisonstatistik:** Punkteverlauf der Gruppe als Liniendiagramm, dazu Bestleistungen und Trefferquoten pro Kategorie, für die Gruppe und jeden Spieler einzeln.
+- **Saisonstatistik:** Punkteverlauf der Gruppe als Liniendiagramm, dazu Bestleistungen und Trefferquoten pro Kategorie, für die Gruppe und jeden Spieler einzeln. Frühere Saisons bleiben auswählbar.
 - **WM-Vergleich:** Aus den Tipps jedes Spielers entsteht eine eigene Fahrer-WM, die am Saisonende mit der echten verglichen wird.
 
 ## Tech-Stack
@@ -187,6 +187,5 @@ Die Tests decken die Punkteregeln, die Admin-Bewertung und die Tippabgabe ab (Um
 
 - Deployment mit HTTPS auf einem eigenen Server
 - Tests für das Frontend
-- Frühere Saisons in der App ansehen
 - Admin-Oberfläche für Ergebniskorrekturen
 - Konto löschen, Datenschutzerklärung

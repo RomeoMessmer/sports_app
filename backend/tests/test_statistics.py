@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from app.database import db
-from app.models import Guess, Race
+from app.models import Guess, Race, Season
 from app.scoring import score_race
 from app.season_stats import best_stretch, lead_statistics
 from conftest import auth
@@ -109,3 +109,45 @@ def test_lead_changes():
     }
     assert lead_statistics({1: [0, 0], 2: [0, 0]}) is None
     assert lead_statistics({}) is None
+
+
+def test_past_seasons_stay_available(client, season):
+    old = db.session.get(Season, season["races"][0].season)
+    season["races"][3].finished = True
+    old.finished = True
+    new = Season(year=2027, finished=False, standings={})
+    newcomer = season["outsider"]
+    season["group"].users.append(newcomer)
+    db.session.add(new)
+    db.session.flush()
+    race = Race(season=new.id, round=1, track=season["races"][0].track, finished=False, is_sprint=False,
+                deadline_quali=season["races"][0].deadline_quali, deadline_race=season["races"][0].deadline_race)
+    db.session.add(race)
+    db.session.commit()
+
+    # Vor dem ersten Rennen 2027: 2026 wird gezeigt, ohne das neue Mitglied
+    stats = member_stats(client, season)
+    assert (stats["season"], stats["seasons"], stats["finished"]) == (2026, [2026], True)
+    assert [m["username"] for m in stats["members"]] == ["member"]
+    page = client.get(f"/groups/get_group_data?group_id={season['group'].id}", headers=auth(newcomer)).get_json()
+    assert (page["season"], page["lastRaces"], page["hasStatistics"]) == (2027, [], True)
+
+    race.finished, race.result = True, RESULT
+    db.session.commit()
+    stats = member_stats(client, season)
+    assert (stats["season"], stats["seasons"], len(stats["members"])) == (2027, [2027, 2026], 2)
+
+    headers = auth(season["member"])
+    old_stats = client.get(season["url"] + "?season=2026", headers=headers).get_json()
+    assert (old_stats["season"], old_stats["members"][0]["points"][:2]) == (2026, [1079, 33])
+    assert client.get(season["url"] + "?season=2025", headers=headers).status_code == 404
+
+
+def test_past_season_without_guesses_is_hidden(client, data):
+    race = data["race"]
+    race.finished, race.result = True, RESULT
+    db.session.get(Season, race.season).finished = True
+    db.session.add(Season(year=2027, finished=False, standings={}))
+    db.session.commit()
+    stats = client.get(f"/groups/{data['group'].id}/statistics", headers=auth(data["member"])).get_json()
+    assert (stats["season"], stats["seasons"]) == (2027, [])

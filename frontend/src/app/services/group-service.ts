@@ -20,6 +20,7 @@ export interface Group {
   name: string;
   memberCount: number;
   season: number | null;
+  hasStatistics: boolean; // auch aus früheren Saisons
   nextRace: {
     round: number;
     name: string;
@@ -115,6 +116,7 @@ export interface MemberStatistics {
 
 export interface GroupStatistics {
   season: number;
+  seasons: number[]; // auswählbare Saisons, die neueste zuerst
   finished: boolean;
   races: { round: number; name: string }[];
   members: MemberStatistics[];
@@ -171,8 +173,11 @@ export class GroupService {
     return this.http.get<SeasonComparisonData>(`${this.api}/${groupId}/season_comparison`);
   }
 
-  getStatistics(groupId: number): Observable<GroupStatistics> {
-    return this.http.get<GroupStatistics>(`${this.api}/${groupId}/statistics`);
+  /** Ohne Saison: die neueste mit Ergebnissen */
+  getStatistics(groupId: number, season?: string): Observable<GroupStatistics> {
+    return this.http.get<GroupStatistics>(`${this.api}/${groupId}/statistics`, {
+      params: season ? { season } : {},
+    });
   }
 
   getAllGroups(): Observable<GroupInfo[]> {

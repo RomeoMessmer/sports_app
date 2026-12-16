@@ -9,7 +9,7 @@
         </p>
       </div>
       <div class="group-head__actions">
-        @if (g.nextRace && g.lastRaces?.length) {
+        @if (g.nextRace && g.hasStatistics) {
           <a class="btn btn--ghost" [routerLink]="['/groups', g.id, 'statistics']">Statistik</a>
         }
         <button type="button" class="btn btn--ghost invite" (click)="copyInvite()">
