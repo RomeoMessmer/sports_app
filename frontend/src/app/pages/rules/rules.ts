@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 export interface ScoringRule {
-  points: number;
+  points: number | string; // Text bei mehreren möglichen Werten
   title: string;
   description: string;
 }
@@ -9,8 +9,10 @@ export interface ScoringRule {
 export interface RuleGroup {
   name: string;
   intro: string;
-  /** true = only the highest matching rule in this group counts */
+  /** true = nur die beste zutreffende Regel der Gruppe zählt */
   exclusive: boolean;
+  /** Gehört nicht zum normalen Rennen, zählt also nicht zum perfekten Rennen */
+  tag?: string;
   rules: ScoringRule[];
 }
 
@@ -98,7 +100,8 @@ export class Rules {
         {
           points: 12,
           title: 'Pole Position',
-          description: 'Du hast den Fahrer getippt, der von der Pole Position startet.',
+          description:
+            'Du hast den Schnellsten im Qualifying getippt. Startplatzstrafen ändern daran nichts.',
         },
         {
           points: 10,
@@ -123,6 +126,53 @@ export class Rules {
         },
       ],
     },
+    {
+      name: 'Sprint',
+      intro:
+        'An Sprintwochenenden gibst du zusätzlich einen Sprint-Tipp ab. Alle Punkte daraus werden addiert.',
+      exclusive: false,
+      tag: 'Nur an Sprintwochenenden',
+      rules: [
+        {
+          points: 8,
+          title: 'Sprint-Pole',
+          description: 'Du hast den Schnellsten im Sprint-Qualifying getippt.',
+        },
+        {
+          points: '1–5',
+          title: 'Punkte-Chips',
+          description:
+            'Du verteilst fünf Chips mit 5, 4, 3, 2 und 1 Punkten auf je einen Fahrer und seine Position im Ziel. Stimmt beides genau, bekommst du den Wert des Chips.',
+        },
+        {
+          points: 7,
+          title: 'Overperformer',
+          description:
+            'Dein Fahrer schneidet im Sprint besser ab als erwartet. Das entscheidet der Admin.',
+        },
+        {
+          points: 6,
+          title: 'Underperformer',
+          description:
+            'Dein Fahrer schneidet im Sprint schlechter ab als erwartet. Das entscheidet der Admin.',
+        },
+      ],
+    },
+    {
+      name: 'WM-Bonus',
+      intro:
+        'Aus deinen Tipps entsteht über die Saison eine eigene Fahrer-WM. Nach dem letzten Rennen wird sie mit der echten verglichen. Den aktuellen Stand siehst du in deiner Gruppe unter „WM-Vergleich“.',
+      exclusive: false,
+      tag: 'Einmal am Saisonende',
+      rules: [
+        {
+          points: 10,
+          title: 'Pro richtigem Fahrer',
+          description:
+            'Der Fahrer steht in deiner WM auf demselben Platz wie in der echten, und seine Punkte weichen höchstens 10 % von den echten ab. Fahrer ohne WM-Punkte zählen nicht.',
+        },
+      ],
+    },
   ];
 
   readonly example: ExampleLine[] = [
@@ -139,7 +189,8 @@ export class Rules {
 
   get maxPoints(): number {
     return this.groups.reduce((sum, group) => {
-      const values = group.rules.map((r) => r.points);
+      if (group.tag) return sum;
+      const values = group.rules.map((r) => Number(r.points));
       return sum + (group.exclusive ? Math.max(...values) : values.reduce((a, b) => a + b, 0));
     }, 0);
   }

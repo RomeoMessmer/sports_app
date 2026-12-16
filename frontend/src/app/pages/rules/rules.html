@@ -5,7 +5,8 @@
     <p class="rules__lead">
       Vor jedem Rennen tippst du die Top 10, die Pole Position, die schnellste Runde und ein paar
       Extras. Nach dem Rennen wird dein Tipp mit dem offiziellen Ergebnis verglichen. Ein perfektes
-      Rennen bringt <strong>{{ maxPoints }} Punkte</strong>.
+      Rennen bringt <strong>{{ maxPoints }} Punkte</strong>. Dazu kommen Punkte für Sprints und am
+      Saisonende der WM-Bonus.
     </p>
   </header>
 
@@ -13,7 +14,9 @@
     <div class="group">
       <div class="group__head">
         <h2>{{ group.name }}</h2>
-        @if (group.exclusive) {
+        @if (group.tag) {
+          <span class="group__tag group__tag--stack">{{ group.tag }}</span>
+        } @else if (group.exclusive) {
           <span class="group__tag">Nur das Beste zählt</span>
         } @else {
           <span class="group__tag group__tag--stack">Zählt zusätzlich</span>
@@ -24,7 +27,7 @@
       <ul class="group__rules">
         @for (rule of group.rules; track rule.title) {
           <li class="rule">
-            <span class="rule__points" [class.rule__points--jackpot]="rule.points >= 1000">
+            <span class="rule__points" [class.rule__points--jackpot]="rule.points === 1000">
               {{ rule.points }}
               <small>Pkt</small>
             </span>
