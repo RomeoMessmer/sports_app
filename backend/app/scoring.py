@@ -24,10 +24,15 @@ Formate (Fahrer = Startnummer als String):
 
 from collections import defaultdict
 
-from app.models import db, Group, Guess, Race, Season
+from app.models import db, Driver, DriverNumber, Group, Guess, Race, Season
 
 RACE_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]  # Platz 1–10 im Rennen
 SPRINT_POINTS = [8, 7, 6, 5, 4, 3, 2, 1]  # Platz 1–8 im Sprint
+
+# WM-Vergleich am Saisonende: Bonus pro Fahrer auf dem richtigen Platz, dessen getippte
+# WM-Punkte höchstens um die Toleranz von den echten abweichen
+CHAMPIONSHIP_BONUS = 10
+CHAMPIONSHIP_TOLERANCE = 0.1
 
 # Punkte im Tippspiel pro richtiger Kategorie
 HIT_POINTS = {
@@ -149,6 +154,21 @@ def add_to_user_standings(standings: dict, guess: Guess, result: dict) -> None:
                 standings[sprint[position - 1]] += SPRINT_POINTS[position - 1]
 
 
+def championship_hits(guessed: dict[str, float], real: dict[str, float], codes: dict[str, str]) -> list[str]:
+    """
+    Fahrer, die den WM-Bonus bringen. Bei Punktgleichstand entscheidet das Kürzel, genau wie
+    in der Anzeige des WM-Vergleichs (season-comparison.ts).
+    """
+    def ranking(standings):
+        return sorted(standings, key=lambda driver: (-standings[driver], codes.get(driver, driver)))
+
+    return [
+        driver for driver, real_driver in zip(ranking(guessed), ranking(real))
+        if driver == real_driver and real[driver] > 0
+        and abs(guessed[driver] - real[driver]) <= CHAMPIONSHIP_TOLERANCE * real[driver]
+    ]
+
+
 # --------------------------------------------------------------------------- #
 # Auswertung in der Datenbank
 # --------------------------------------------------------------------------- #
@@ -174,14 +194,21 @@ def score_race(race: Race) -> None:
     # Die Gruppentabellen gehören der laufenden Saison. Wird ein altes Rennen nachträglich
     # bewertet, ändern sich nur die Punkte der Tipps
     if not db.session.get(Season, race.season).finished:
-        for group_id in group_ids:
-            update_group(db.session.get(Group, group_id), race.season)
+        # Nach dem letzten Rennen kommt der WM-Bonus dazu, auch für Gruppen ohne Tipp für dieses Rennen
+        groups = Group.query.all() if is_complete(race.season) else Group.query.filter(Group.id.in_(group_ids))
+        for group in groups:
+            update_group(group, race.season)
     db.session.commit()
 
 
-def update_group(group: Group, season_id: int) -> None:
-    """Berechnet Tabelle und Fahrer-Standings einer Gruppe komplett neu."""
-    rows = (
+def is_complete(season_id: int) -> bool:
+    """Sind alle Rennen der Saison ausgewertet?"""
+    races = Race.query.filter_by(season=season_id)
+    return races.count() > 0 and races.filter(Race.finished.isnot(True)).first() is None
+
+
+def scored_guesses(group: Group, season_id: int) -> list[tuple[Guess, Race]]:
+    return (
         db.session.query(Guess, Race)
         .join(Race, Race.id == Guess.race_id)
         .filter(
@@ -193,9 +220,41 @@ def update_group(group: Group, season_id: int) -> None:
         .all()
     )
 
+
+def guessed_championships(rows: list[tuple[Guess, Race]]) -> dict[str, dict[str, int]]:
+    """User-ID -> getippte WM-Tabelle (Startnummer -> Punkte)"""
+    standings = defaultdict(lambda: defaultdict(int))
+    for guess, race in rows:
+        add_to_user_standings(standings[str(guess.user_id)], guess, race.result or {})
+    return standings
+
+
+def championship_bonus(group: Group, season: Season) -> dict[int, int] | None:
+    """User-ID -> Bonuspunkte aus dem WM-Vergleich. None, solange die Saison noch läuft."""
+    if not is_complete(season.id):
+        return None
+    codes = dict(
+        db.session.query(DriverNumber.number, Driver.code)
+        .join(Driver, Driver.id == DriverNumber.driver_id)
+        .filter(DriverNumber.season_id == season.id)
+        .all()
+    )
+    guessed = guessed_championships(scored_guesses(group, season.id))
+    return {
+        user.id: CHAMPIONSHIP_BONUS
+        * len(championship_hits(guessed.get(str(user.id), {}), season.standings or {}, codes))
+        for user in group.users
+    }
+
+
+def update_group(group: Group, season_id: int) -> None:
+    """Berechnet Tabelle und Fahrer-Standings einer Gruppe komplett neu."""
+    rows = scored_guesses(group, season_id)
+    driver_standings = guessed_championships(rows)
+    bonus = championship_bonus(group, db.session.get(Season, season_id))
+
     totals = defaultdict(int)
     last_points = defaultdict(int)
-    driver_standings = defaultdict(lambda: defaultdict(int))
     last_round = max((race.round for _, race in rows), default=None)
 
     for guess, race in rows:
@@ -203,14 +262,14 @@ def update_group(group: Group, season_id: int) -> None:
         totals[user_key] += guess.points or 0
         if race.round == last_round:
             last_points[user_key] = guess.points or 0
-        add_to_user_standings(driver_standings[user_key], guess, race.result or {})
 
     group.standings = sorted(
         (
             {
                 "user_id": user.id,
                 "username": user.username,
-                "points": totals[str(user.id)],
+                "points": totals[str(user.id)] + (bonus[user.id] if bonus else 0),
+                "championship_bonus": bonus[user.id] if bonus else None,  # in points enthalten
                 "last_race_points": last_points[str(user.id)],
             }
             for user in group.users

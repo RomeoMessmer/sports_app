@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from app.database import db
-from app.models import Guess, Race, Season
+from app.models import Group, Guess, Race, Season
 from app.scoring import score_race
 from app.season_stats import best_stretch, lead_statistics
 from conftest import auth
@@ -151,3 +151,42 @@ def test_past_season_without_guesses_is_hidden(client, data):
     db.session.commit()
     stats = client.get(f"/groups/{data['group'].id}/statistics", headers=auth(data["member"])).get_json()
     assert (stats["season"], stats["seasons"]) == (2027, [])
+
+
+def test_championship_bonus_is_added_after_the_last_race(client, season):
+    group, races = season["group"], season["races"]
+    current = db.session.get(Season, races[0].season)
+    other = Group(name="Ohne Tipp im letzten Rennen", users=[season["member"]])
+    db.session.add(other)
+    db.session.flush()
+    db.session.add(Guess(user_id=season["member"].id, race_id=races[0].id, group_id=other.id, season_id=current.id,
+                         completed=True, race_guess={"top10": TOP10}))
+    # Getippte WM aus Rennen 1 und 2: NOR 43, VER 43, LEC 30, ... – echte WM: nur LEC passt ganz
+    current.standings = {"1": 100, "4": 90, "16": 32}
+    db.session.commit()
+    comparison = f"/groups/{group.id}/season_comparison"
+    headers = auth(season["member"])
+
+    score_race(races[1])
+    before = group.standings[0]
+    assert before["championship_bonus"] is None
+    assert member_stats(client, season)["members"][0]["championshipBonus"] is None
+    assert client.get(comparison, headers=headers).get_json()["final"] is False
+
+    races[3].finished, races[3].result = True, RESULT
+    db.session.add(Guess(user_id=season["member"].id, race_id=races[3].id, group_id=group.id, season_id=current.id,
+                         completed=True, race_guess=None))
+    db.session.commit()
+    for _ in range(2):  # mehrfaches Auswerten zählt den Bonus nicht doppelt
+        score_race(races[3])
+    after = group.standings[0]
+    assert (after["points"], after["championship_bonus"]) == (before["points"] + 10, 10)
+    assert other.standings[0]["championship_bonus"] is not None  # auch ohne Tipp im letzten Rennen
+    assert client.get(comparison, headers=headers).get_json()["final"] is True
+
+    # Die Statistik zeigt dieselbe Summe, auch noch nach dem Saisonwechsel
+    current.finished = True
+    db.session.add(Season(year=2027, finished=False, standings={}))
+    db.session.commit()
+    stats = client.get(season["url"] + "?season=2026", headers=headers).get_json()["members"][0]
+    assert sum(stats["points"]) + stats["championshipBonus"] == after["points"]

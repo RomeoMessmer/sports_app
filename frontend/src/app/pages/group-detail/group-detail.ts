@@ -31,6 +31,11 @@ export class GroupDetailComponent {
 
   readonly group = computed(() => this.groupResource.value() ?? null);
 
+  /** Nach dem letzten Rennen enthält die Tabelle den Bonus aus dem WM-Vergleich */
+  readonly hasChampionshipBonus = computed(
+    () => this.group()?.standings.some((s) => s.championship_bonus != null) ?? false,
+  );
+
   readonly missingBets = computed(
     () => this.group()?.nextRace?.betStatus.filter((b) => !b.hasBet).length ?? 0,
   );

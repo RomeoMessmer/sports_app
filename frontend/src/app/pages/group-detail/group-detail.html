@@ -92,6 +92,11 @@
               <tr>
                 <th>#</th>
                 <th>Name</th>
+                @if (hasChampionshipBonus()) {
+                  <th class="num" title="Bonus aus dem WM-Vergleich, in den Punkten enthalten">
+                    WM-Bonus
+                  </th>
+                }
                 <th class="num">Punkte</th>
                 <th class="num">Letztes</th>
               </tr>
@@ -101,6 +106,9 @@
                 <tr [class.is-me]="s.user_id === currentUserId()">
                   <td class="rank">{{ i + 1 }}</td>
                   <td>{{ s.username }}</td>
+                  @if (hasChampionshipBonus()) {
+                    <td class="num muted">+{{ s.championship_bonus ?? 0 }}</td>
+                  }
                   <td class="num strong">{{ s.points }}</td>
                   <td class="num muted">+{{ s.last_race_points }}</td>
                 </tr>

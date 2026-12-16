@@ -92,9 +92,10 @@ export class LineChart {
   readonly xTicks = computed(() => {
     const fitting = Math.max(1, Math.floor((this.right() - MARGIN.left) / 44));
     const step = Math.ceil(this.points().length / fitting);
+    const last = this.points().length - 1; // der letzte Punkt ist immer beschriftet
     return this.points()
       .map((p, i) => ({ label: p.short, x: this.x(i + 1), index: i }))
-      .filter((t) => t.index % step === 0);
+      .filter((t) => (last - t.index) % step === 0);
   });
 
   /** Namen am Linienende, aber nur wenn sie sich nicht überdecken. Sonst reicht die Legende. */

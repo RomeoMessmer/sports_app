@@ -8,7 +8,7 @@ from itertools import accumulate
 
 from app.database import db
 from app.models import Group, Guess, Race, Season
-from app.scoring import race_hits, sprint_hits
+from app.scoring import championship_bonus, race_hits, sprint_hits
 
 STRETCH = 3  # Länge der besten Serie in Rennen
 
@@ -36,8 +36,10 @@ def group_statistics(group: Group, season: Season) -> dict:
     if season.finished:  # wer erst später beigetreten ist, gehört nicht in eine alte Saison
         took_part = {user_id for user_id, _ in guesses}
         users = [user for user in users if user.id in took_part]
+    bonus = championship_bonus(group, season)
     members = [
         {"id": user.id, "username": user.username,
+         "championshipBonus": bonus[user.id] if bonus else None,
          **member_statistics(races, [guesses.get((user.id, race.id)) for race in races])}
         for user in users
     ]

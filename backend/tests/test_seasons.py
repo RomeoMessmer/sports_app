@@ -95,7 +95,8 @@ def test_switch_creates_races_drivers_and_empty_standings(client, over, schedule
     assert (season.year, season.number_of_races, season.number_of_sprints) == (2027, 2, 2)
     assert Season.query.filter_by(year=2026).one().finished is True
     assert over["group"].standings == [
-        {"user_id": over["member"].id, "username": "member", "points": 0, "last_race_points": 0}]
+        {"user_id": over["member"].id, "username": "member", "points": 0, "championship_bonus": None,
+         "last_race_points": 0}]
     assert results.run_updates() == []  # kein zweites Mal
 
     headers = auth(over["member"])

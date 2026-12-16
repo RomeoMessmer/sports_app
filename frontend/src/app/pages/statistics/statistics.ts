@@ -124,7 +124,9 @@ export class Statistics {
     const members = (this.data()?.members ?? []).map((m) => {
       let sum = 0;
       const cumulative = m.points.map((p) => (sum += p));
-      return { ...m, cumulative, total: sum, average: m.guessed ? sum / m.guessed : 0 };
+      const average = m.guessed ? sum / m.guessed : 0; // ohne Bonus
+      if (m.championshipBonus !== null) cumulative.push((sum += m.championshipBonus));
+      return { ...m, cumulative, total: sum, average };
     });
     const ranked = [...members].sort((a, b) => b.total - a.total);
 
@@ -145,9 +147,13 @@ export class Statistics {
 
   readonly mode = signal<'points' | 'gap'>('points');
 
-  readonly chartPoints = computed(() =>
-    (this.data()?.races ?? []).map((r) => ({ short: `R${r.round}`, name: r.name })),
-  );
+  /** Nach dem letzten Rennen gibt es Bonuspunkte aus dem WM-Vergleich */
+  readonly hasBonus = computed(() => this.members().some((m) => m.championshipBonus !== null));
+
+  readonly chartPoints = computed(() => {
+    const races = (this.data()?.races ?? []).map((r) => ({ short: `R${r.round}`, name: r.name }));
+    return this.hasBonus() ? [...races, { short: 'WM', name: 'Bonus WM-Vergleich' }] : races;
+  });
 
   readonly series = computed<LineSeries[]>(() => {
     const members = this.members();

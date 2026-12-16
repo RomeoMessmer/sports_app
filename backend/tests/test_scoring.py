@@ -1,4 +1,4 @@
-from app.scoring import score_race_guess, score_sprint_guess
+from app.scoring import championship_hits, score_race_guess, score_sprint_guess
 
 ACTUAL = ["1", "4", "16", "81", "63", "44", "12", "14", "55", "23"]
 RESULT = {
@@ -57,3 +57,15 @@ def test_sprint_chips_pole_and_performers():
     judgments = {"sprint_overperformer": True, "sprint_underperformer": False}
     # Pole 8 + Chips 5, 4 und 1 + Overperformer 7
     assert score_sprint_guess(guess, RESULT, judgments) == 8 + 5 + 4 + 1 + 7
+
+
+def test_championship_bonus_needs_position_and_points():
+    codes = {"1": "VER", "4": "NOR", "16": "LEC", "81": "PIA", "14": "ALO"}
+    real = {"1": 100, "4": 80, "16": 50, "81": 20, "14": 0}
+    assert championship_hits(real, real, codes) == ["1", "4", "16", "81"]  # 0 Punkte zählen nie
+    # genau 10 % daneben zählt, 11 % nicht, vertauschte Plätze nicht
+    assert championship_hits({"1": 110, "4": 71, "16": 50, "81": 20}, real, codes) == ["1", "16", "81"]
+    assert championship_hits({"1": 100, "4": 49, "16": 50, "81": 20}, real, codes) == ["1", "81"]
+    assert championship_hits({}, real, codes) == []
+    # Gleichstand: nach Kürzel, LEC vor PIA
+    assert championship_hits({"81": 30, "16": 30}, {"16": 30, "81": 30}, codes) == ["16", "81"]

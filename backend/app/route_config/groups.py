@@ -9,6 +9,7 @@ from app.limiter import current_user_id, limiter, was_rejected
 from app.model_creation import create_new_group
 from app.models import User, Group, Driver, Season, DriverNumber, Race, Guess, Track
 from app.route_config.home import current_season
+from app.scoring import CHAMPIONSHIP_BONUS, CHAMPIONSHIP_TOLERANCE, is_complete
 from app.season_stats import group_statistics, seasons_with_statistics
 
 group_bp = Blueprint("group", __name__, url_prefix="/groups")
@@ -484,8 +485,9 @@ def season_comparison(group_id):
     user_standings = group.user_standings or {}
     return {
         "season": season.year,
-        "bonus": 10,
-        "tolerance": 0.1,
+        "bonus": CHAMPIONSHIP_BONUS,
+        "tolerance": CHAMPIONSHIP_TOLERANCE,
+        "final": is_complete(season.id),  # erst dann zählt der Bonus in der Gruppentabelle
         "real": season.standings or {},
         "users": [
             {"id": u.id, "username": u.username, "standings": user_standings.get(str(u.id), {})}

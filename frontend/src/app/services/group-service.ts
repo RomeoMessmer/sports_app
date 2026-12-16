@@ -57,6 +57,7 @@ export interface Standing {
   user_id: number;
   username: string;
   points: number;
+  championship_bonus?: number | null; // in points enthalten, null = Saison läuft noch
   last_race_points: number;
 }
 
@@ -93,6 +94,7 @@ export interface SeasonComparisonData {
   season: number;
   bonus: number; // Bonuspunkte pro Treffer
   tolerance: number; // 0.1 = ±10 %
+  final: boolean; // alle Rennen gefahren, der Bonus steht in der Gruppentabelle
   real: Record<string, number>; // {"1": 390, "81": 366, ...}
   users: { id: number; username: string; standings: Record<string, number> }[];
 }
@@ -108,6 +110,7 @@ export interface MemberStatistics {
   id: number;
   username: string;
   points: number[]; // pro Rennen
+  championshipBonus: number | null; // aus dem WM-Vergleich, null = Saison läuft noch
   guessed: number; // Anzahl getippter Rennen
   bestRace: Stretch | null;
   bestStretch: Stretch | null; // drei Rennen in Folge

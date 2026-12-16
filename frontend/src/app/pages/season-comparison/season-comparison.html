@@ -6,6 +6,13 @@
       <p class="muted">
         Gleicher Platz wie in der echten WM und höchstens ±{{ tolerancePct() }} % Abweichung bei den
         Punkten: {{ bonus() }} Bonuspunkte pro Fahrer.
+        @if (data(); as d) {
+          {{
+            d.final
+              ? 'Der Bonus ist in der Gruppentabelle enthalten.'
+              : 'Der Bonus zählt erst nach dem letzten Rennen.'
+          }}
+        }
       </p>
     </div>
     <a class="btn btn--ghost" [routerLink]="['/groups', id()]">Zur Gruppe</a>

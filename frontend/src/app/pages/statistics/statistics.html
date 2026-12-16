@@ -66,7 +66,12 @@
         <div class="tile">
           <span>Gesamt</span>
           <strong>{{ m.total }}</strong>
-          <small>Platz {{ m.rank }} von {{ members().length }}</small>
+          <small>
+            Platz {{ m.rank }} von {{ members().length }}
+            @if (m.championshipBonus !== null) {
+              · davon {{ m.championshipBonus }} WM-Bonus
+            }
+          </small>
         </div>
         <div class="tile">
           <span>Schnitt pro Rennen</span>
@@ -180,6 +185,16 @@
                     }
                   </tr>
                 }
+                @if (hasBonus()) {
+                  <tr>
+                    <td>Bonus WM-Vergleich</td>
+                    @for (m of members(); track m.id) {
+                      <td class="num">
+                        {{ m.total }} <small class="muted">+{{ m.championshipBonus }}</small>
+                      </td>
+                    }
+                  </tr>
+                }
               </tbody>
             </table>
           </div>
@@ -194,6 +209,9 @@
               <tr>
                 <th>Spieler</th>
                 <th class="num">Gesamt</th>
+                @if (hasBonus()) {
+                  <th class="num" title="In Gesamt enthalten, zählt nicht zum Schnitt">WM-Bonus</th>
+                }
                 <th class="num">Schnitt</th>
                 <th>Bestes Rennen</th>
                 <th>Beste 3 in Folge</th>
@@ -204,6 +222,9 @@
                 <tr>
                   <td class="strong">{{ m.username }}</td>
                   <td class="num">{{ m.total }}</td>
+                  @if (hasBonus()) {
+                    <td class="num">+{{ m.championshipBonus }}</td>
+                  }
                   <td class="num">{{ formatAverage(m.average) }}</td>
                   @for (best of [m.bestRace, m.bestStretch]; track $index) {
                     <td>
