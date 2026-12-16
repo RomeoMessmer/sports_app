@@ -1,0 +1,158 @@
+<ng-template #verdictButtons let-field="field" let-key="key" let-value="value" let-label="label">
+  <span class="verdict" role="group" [attr.aria-label]="label">
+    <button
+      type="button"
+      class="verdict__btn"
+      [class.verdict__btn--right]="value === true"
+      [attr.aria-pressed]="value === true"
+      [disabled]="saving()"
+      aria-label="Richtig"
+      (click)="judge(field, key, true)"
+    >
+      ✓
+    </button>
+    <button
+      type="button"
+      class="verdict__btn"
+      [class.verdict__btn--wrong]="value === false"
+      [attr.aria-pressed]="value === false"
+      [disabled]="saving()"
+      aria-label="Falsch"
+      (click)="judge(field, key, false)"
+    >
+      ✗
+    </button>
+  </span>
+</ng-template>
+
+<section class="admin">
+  <header class="card admin__head">
+    <div>
+      <h1>Tipps bewerten</h1>
+      <p class="muted">Alles, was sich nicht automatisch auswerten lässt.</p>
+    </div>
+    @if (races().length) {
+      <label class="field">
+        <span>Rennen</span>
+        <select [disabled]="dirty() || saving()" (change)="selectRace($event)">
+          @for (r of races(); track r.id) {
+            <option [value]="r.id" [selected]="r.id === raceId()">
+              {{ r.year }} · R{{ r.round }} {{ r.name }}
+              {{ r.open ? '(' + r.open + ' offen)' : '✓' }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+  </header>
+
+  @if (racesResource.error() || raceResource.error()) {
+    <p class="card">Die Daten konnten nicht geladen werden.</p>
+  } @else if (race(); as r) {
+    <section class="card">
+      <h2>Driver of the Day <small class="muted">1 Punkt</small></h2>
+      <p class="muted small">
+        Echten Gewinner eintragen, die Tipps werden automatisch ausgewertet.
+      </p>
+      <label class="field">
+        <span>Gewinner</span>
+        <select [disabled]="saving()" (change)="selectDotd($event)">
+          <option value="" [selected]="!draft().dotd">Noch offen</option>
+          @for (d of r.drivers; track d.code) {
+            <option [value]="d.code" [selected]="d.code === draft().dotd">
+              {{ d.code }} · {{ d.name }}
+            </option>
+          }
+        </select>
+      </label>
+      <div class="tags">
+        @for (g of dotdGuesses(); track g.id) {
+          <span class="tag" [class.tag--hit]="g.dotd === draft().dotd">
+            {{ g.username }}: {{ g.dotd }} <small>({{ g.group }})</small>
+          </span>
+        } @empty {
+          <span class="muted small">Niemand hat einen Driver of the Day getippt.</span>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Bold Predictions <small class="muted">4 Punkte</small></h2>
+      <ul class="rows">
+        @for (g of boldGuesses(); track g.id) {
+          <li class="row">
+            <div class="row__text">
+              <strong>{{ g.boldPrediction }}</strong>
+              <span class="muted small">{{ g.username }} · {{ g.group }}</span>
+            </div>
+            <ng-container
+              [ngTemplateOutlet]="verdictButtons"
+              [ngTemplateOutletContext]="{
+                field: 'bold',
+                key: g.id,
+                value: draft().bold[g.id],
+                label: 'Bold Prediction von ' + g.username,
+              }"
+            />
+          </li>
+        } @empty {
+          <li class="muted small">Keine Bold Predictions für dieses Rennen.</li>
+        }
+      </ul>
+    </section>
+
+    @for (group of performerGroups(); track group.field) {
+      <section class="card">
+        <h2>
+          Sprint: {{ group.title }} <small class="muted">{{ group.points }} Punkte</small>
+        </h2>
+        <p class="muted small">Gilt für alle, die den Fahrer getippt haben.</p>
+        <ul class="rows">
+          @for (p of group.items; track p.driver) {
+            <li class="row">
+              <div class="row__text">
+                <strong>{{ p.driver }}</strong>
+                <span class="muted small">{{ p.pickedBy.join(', ') }}</span>
+              </div>
+              <ng-container
+                [ngTemplateOutlet]="verdictButtons"
+                [ngTemplateOutletContext]="{
+                  field: group.field,
+                  key: p.driver,
+                  value: draft()[group.field][p.driver],
+                  label: group.title + ' ' + p.driver,
+                }"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="save-bar">
+      <span class="muted small" aria-live="polite">
+        {{ dirty() ? 'Ungespeicherte Änderungen' : 'Alles gespeichert' }}
+      </span>
+      <button
+        type="button"
+        class="btn btn--ghost"
+        [disabled]="!dirty() || saving()"
+        (click)="discard()"
+      >
+        Verwerfen
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="!dirty() || saving()"
+        (click)="save()"
+      >
+        {{ saving() ? 'Speichert…' : 'Speichern' }}
+      </button>
+    </div>
+  } @else if (racesResource.isLoading() || raceResource.isLoading()) {
+    <p class="muted">Lädt…</p>
+  } @else {
+    <p class="card">Es gibt noch keine beendeten Rennen.</p>
+  }
+</section>

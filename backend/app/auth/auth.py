@@ -6,7 +6,7 @@ from app.models import User, db, Group
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 def user_json(u):
-    return {"id": u.id, "email": u.email, "name": u.username}
+    return {"id": u.id, "email": u.email, "username": u.username, "isAdmin": u.is_admin}
 
 @auth_bp.post("/register")
 def register():

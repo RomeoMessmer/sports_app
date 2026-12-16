@@ -17,6 +17,8 @@ group_bp = Blueprint("group", __name__, url_prefix="/groups")
 TYRES = {"S": "SOFT", "M": "MEDIUM", "H": "HARD", "I": "INTERMEDIATE", "W": "WET"}
 TYRE_LETTERS = {name: letter for letter, name in TYRES.items()}
 
+MAX_BOLD_LENGTH = 200
+
 
 def utc_now_naive():
     """Deadlines liegen als naive UTC-Zeiten in der Datenbank."""
@@ -360,6 +362,8 @@ def race_guess_for_client(g: dict | None, to_code: dict[str, str]):
         "pole": to_code.get(g.get("pole"), g.get("pole")),
         "fastestLap": to_code.get(g.get("fastestLap"), g.get("fastestLap")),
         "pitStrategy": [TYRE_LETTERS.get(t, t) for t in g.get("pitStrategy") or []],
+        "dod": to_code.get(g.get("dod"), g.get("dod")),
+        "boldPrediction": g.get("boldPrediction"),
     }
 
 
@@ -390,11 +394,21 @@ def validate_race_guess(g, codes: dict[str, str]):
     strategy = g.get("pitStrategy") or []
     if not 2 <= len(strategy) <= 6 or not set(strategy) <= TYRES.keys():
         abort(400, description="Strategie ungültig")
+
+    # Driver of the Day und Bold Prediction sind freiwillig
+    dod = g.get("dod") or None
+    if dod is not None and dod not in codes:
+        abort(400, description="Driver of the Day ungültig")
+    bold = g.get("boldPrediction") or ""
+    if not isinstance(bold, str) or len(bold.strip()) > MAX_BOLD_LENGTH:
+        abort(400, description=f"Bold Prediction darf höchstens {MAX_BOLD_LENGTH} Zeichen lang sein")
     return {
         "top10": [codes[c] for c in top10],
         "pole": codes[g["pole"]],
         "fastestLap": codes[g["fastestLap"]],
         "pitStrategy": [TYRES[t] for t in strategy],
+        "dod": codes[dod] if dod else None,
+        "boldPrediction": bold.strip() or None,
     }
 
 

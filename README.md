@@ -15,6 +15,7 @@ Entstanden ist das Projekt aus unserer Tipprunde, die wir vorher per Chat gefüh
 - **Tippabgabe:** Top 10 per Drag & Drop sortieren, Pole und schnellste Runde wählen, Boxenstrategie aus Reifen zusammenstellen. An Sprintwochenenden zusätzlich Sprint-Tipps (Sprint-Pole, Punkte-Chips, Over- und Underperformer).
 - **Tippschluss:** Der Renn-Tipp ist ab dem Qualifying gesperrt, der Sprint-Tipp ab dem Sprint-Qualifying. Die Tipps der anderen werden erst nach dem Rennen sichtbar.
 - **Automatische Auswertung:** Ein stündlicher Job prüft, ob neue Ergebnisse verfügbar sind, lädt sie über [FastF1](https://github.com/theOehrly/Fast-F1) und berechnet Punkte und Tabellen neu.
+- **Admin-Seite:** Admins bewerten unter `/admin` Bold Predictions sowie Over- und Underperformer und tragen den Driver of the Day ein. Danach werden Punkte und Tabellen neu berechnet.
 - **Tippeinsicht:** pro Rennen die Tipps aller Mitglieder neben dem echten Ergebnis, Treffer markiert.
 - **WM-Vergleich:** Aus den Tipps jedes Spielers entsteht eine eigene Fahrer-WM, die am Saisonende mit der echten verglichen wird.
 
@@ -48,14 +49,14 @@ backend/
     app.py            # create_app(): Konfiguration, Blueprints, CLI, Scheduler
     models.py         # Datenmodell (SQLAlchemy)
     auth/             # Registrierung, Login (JWT)
-    route_config/     # API-Endpoints für Startseite, Gruppen und Tipps
+    route_config/     # API-Endpoints für Startseite, Gruppen, Tipps und Admin
     scoring.py        # Punkteauswertung
     results.py        # Ergebnisabruf über FastF1
     cli.py            # CLI-Befehle
     seed.py           # Testdaten
     load_data.py      # Import der alten Tipps aus dem Chat
     migrations/       # Alembic-Migrationen
-  tests/              # pytest: Punkteauswertung und Tippabgabe
+  tests/              # pytest: Punkteauswertung, Tippabgabe und Admin-API
 frontend/
   src/app/
     core/             # Header
@@ -128,7 +129,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Die Tests decken die Punkteregeln und die Tippabgabe ab (Umrechnung der Formate, Tippschluss, Gruppenmitgliedschaft, Validierung). GitHub Actions führt sie bei jedem Push aus und baut das Frontend.
+Die Tests decken die Punkteregeln, die Admin-Bewertung und die Tippabgabe ab (Umrechnung der Formate, Tippschluss, Gruppenmitgliedschaft, Validierung). GitHub Actions führt sie bei jedem Push aus und baut das Frontend.
 
 ## Punkteregeln
 
@@ -160,5 +161,5 @@ Die Tests decken die Punkteregeln und die Tippabgabe ab (Umrechnung der Formate,
 - Deployment mit HTTPS auf einem eigenen Server
 - Tests für das Frontend
 - Startnummern pro Saison eindeutig statt global (für die Saison 2027)
-- Admin-Oberfläche für Ergebniskorrekturen und die Bewertung von Bold Predictions
+- Admin-Oberfläche für Ergebniskorrekturen
 - Begrenzung von Login-Versuchen

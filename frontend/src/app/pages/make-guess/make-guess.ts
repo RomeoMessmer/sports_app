@@ -40,6 +40,8 @@ export interface RacePrediction {
     pole: string; // Fahrer-Code
     fastestLap: string; // Fahrer-Code
     pitStrategy: Compound[]; // Reifen-Codes
+    dod: string | null; // Driver of the Day, freiwillig
+    boldPrediction: string | null; // freiwillig
   };
 }
 
@@ -71,6 +73,8 @@ export class MakeGuess {
   readonly top10 = signal<string[]>([]);
   readonly pole = signal<string>('');
   readonly fastestLap = signal<string>('');
+  readonly dod = signal<string>('');
+  readonly boldPrediction = signal<string>('');
   readonly saving = signal(false);
   readonly groupService = inject(GroupService);
   private readonly nextRaceService = inject(NextRaceService);
@@ -98,6 +102,8 @@ export class MakeGuess {
           this.top10.set(guess.race.top10);
           this.pole.set(guess.race.pole);
           this.fastestLap.set(guess.race.fastestLap);
+          this.dod.set(guess.race.dod ?? '');
+          this.boldPrediction.set(guess.race.boldPrediction ?? '');
           this.strategy.set(
             guess.race.pitStrategy.map((compound) => ({ id: this.nextStintId++, compound })),
           );
@@ -179,6 +185,8 @@ export class MakeGuess {
         pole: this.pole(),
         fastestLap: this.fastestLap(),
         pitStrategy: this.strategy().map((s) => s.compound),
+        dod: this.dod() || null,
+        boldPrediction: this.boldPrediction().trim() || null,
       },
     });
   }
@@ -324,6 +332,6 @@ export class MakeGuess {
   }
 
   setValue(target: ReturnType<typeof signal<string>>, event: Event) {
-    target.set((event.target as HTMLSelectElement).value);
+    target.set((event.target as HTMLSelectElement | HTMLInputElement).value);
   }
 }

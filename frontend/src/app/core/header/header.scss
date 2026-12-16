@@ -35,9 +35,22 @@ header {
   }
 }
 
-.header__login {
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   justify-self: end;
   grid-column: 3;
+}
+
+.header__admin {
+  color: black;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent, #d7262c);
+  }
 }
 
 .header-race {
@@ -86,5 +99,18 @@ header {
 
   .header-race__name {
     display: none;
+  }
+
+  // Neben dem Admin-Link ist kein Platz mehr für den Countdown
+  .header--admin .header-race {
+    display: none;
+  }
+
+  .header--admin {
+    grid-template-columns: auto 1fr;
+
+    .header__actions {
+      grid-column: 2;
+    }
   }
 }

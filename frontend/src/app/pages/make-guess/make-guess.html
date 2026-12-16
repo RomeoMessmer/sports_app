@@ -191,7 +191,33 @@
               </p>
             }
           </div>
-          <!-- Hier kommen die Extras aus den Regeln hin -->
+          <div class="card">
+            <h2>Extras</h2>
+            <p class="muted small">Optional, but worth a few extra points.</p>
+
+            <label class="field">
+              <span>Bold prediction (Qualifying)</span>
+              <input
+                type="text"
+                maxlength="200"
+                placeholder="e.g. Alonso in Q3"
+                [value]="boldPrediction()"
+                (input)="setValue(boldPrediction, $event)"
+              />
+            </label>
+
+            <label class="field">
+              <span>Driver of the Day</span>
+              <select (change)="setValue(dod, $event)">
+                <option value="" [selected]="!dod()">No pick</option>
+                @for (d of drivers(); track d.code) {
+                  <option [value]="d.code" [selected]="d.code === dod()">
+                    {{ d.code }} · {{ d.name }}
+                  </option>
+                }
+              </select>
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -202,6 +228,10 @@
         <span [class.done]="top10().length === 10">Top 10 {{ top10().length }}/10</span>
         <span [class.done]="pole()">Pole {{ pole() ? '✓' : '–' }}</span>
         <span [class.done]="fastestLap()">Fastest lap {{ fastestLap() ? '✓' : '–' }}</span>
+        <span [class.done]="boldPrediction().trim()"
+          >Bold {{ boldPrediction().trim() ? '✓' : '–' }}</span
+        >
+        <span [class.done]="dod()">DotD {{ dod() ? '✓' : '–' }}</span>
       </div>
       <button
         type="button"

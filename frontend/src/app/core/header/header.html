@@ -1,4 +1,4 @@
-<header class="header">
+<header class="header" [class.header--admin]="auth.isAdmin()">
   <a routerLink="/" class="header__logo">
     <img src="logo.svg" alt="F1 Tippspiel" class="logo" />
   </a>
@@ -20,15 +20,20 @@
       </a>
     }
   }
-  @if (auth.isLoggedIn()) {
-    <a class="header__login" (click)="selected.set(true)">
-      <img src="logout.svg" alt="Login" class="login" />
-    </a>
-  } @else {
-    <a routerLink="/login" class="header__login">
-      <img src="user-icon.svg" alt="Logout" class="login" />
-    </a>
-  }
+  <div class="header__actions">
+    @if (auth.isAdmin()) {
+      <a routerLink="/admin" class="header__admin">Admin</a>
+    }
+    @if (auth.isLoggedIn()) {
+      <a class="header__login" (click)="selected.set(true)">
+        <img src="logout.svg" alt="Login" class="login" />
+      </a>
+    } @else {
+      <a routerLink="/login" class="header__login">
+        <img src="user-icon.svg" alt="Logout" class="login" />
+      </a>
+    }
+  </div>
 </header>
 
 @if (selected()) {

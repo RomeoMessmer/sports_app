@@ -6,6 +6,7 @@ export interface User {
   id: number;
   email: string;
   username: string;
+  isAdmin: boolean;
 }
 
 export interface RegisterData {
@@ -28,6 +29,7 @@ export class AuthService {
   private readonly _user = signal<User | null>(null);
   readonly user = this._user.asReadonly();
   readonly isLoggedIn = computed(() => this._user() !== null);
+  readonly isAdmin = computed(() => this._user()?.isAdmin ?? false);
 
   // Aktionen
   login(email: string, password: string): Observable<AuthData> {

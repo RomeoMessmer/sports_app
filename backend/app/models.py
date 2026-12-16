@@ -144,7 +144,7 @@ class Guess(db.Model):
     completed = db.Column(db.Boolean, default=False)
     judgments = db.Column(db.JSON, default=dict)
 
-    race_guess = db.Column(db.JSON)    # top10, pole, fastestLap, pitStrategy
+    race_guess = db.Column(db.JSON)    # top10, pole, fastestLap, pitStrategy, dod, boldPrediction
     sprint_guess = db.Column(db.JSON)  # nur an Sprintwochenenden
 
     points = db.Column(db.Integer)     # wird nach dem Rennen gesetzt
