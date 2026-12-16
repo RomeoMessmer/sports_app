@@ -12,7 +12,7 @@ from app.cli import register_cli
 from app.config import Config
 from app.database import init_db, prepare_db
 from app.limiter import limiter
-from app.results import check_for_results, init_app
+from app.results import init_app, run_updates
 
 jwt = JWTManager()
 
@@ -71,7 +71,7 @@ def start_scheduler(app):
 
     def job():
         with app.app_context():
-            check_for_results()
+            run_updates()
 
     # stündlich um :05
     scheduler.add_job(job, "cron", minute=5, id="update-results", max_instances=1, coalesce=True)

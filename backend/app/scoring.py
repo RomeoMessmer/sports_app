@@ -24,7 +24,7 @@ Formate (Fahrer = Startnummer als String):
 
 from collections import defaultdict
 
-from app.models import db, Group, Guess, Race
+from app.models import db, Group, Guess, Race, Season
 
 RACE_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]  # Platz 1–10 im Rennen
 SPRINT_POINTS = [8, 7, 6, 5, 4, 3, 2, 1]  # Platz 1–8 im Sprint
@@ -171,8 +171,11 @@ def score_race(race: Race) -> None:
         group_ids.add(guess.group_id)
 
     db.session.flush()
-    for group_id in group_ids:
-        update_group(db.session.get(Group, group_id), race.season)
+    # Die Gruppentabellen gehören der laufenden Saison. Wird ein altes Rennen nachträglich
+    # bewertet, ändern sich nur die Punkte der Tipps
+    if not db.session.get(Season, race.season).finished:
+        for group_id in group_ids:
+            update_group(db.session.get(Group, group_id), race.season)
     db.session.commit()
 
 

@@ -1,4 +1,3 @@
-import fastf1
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
@@ -17,54 +16,39 @@ def create_track(name: str, country: str, city: str):
         track.country = country
         track.city = city
     db.session.add(track)
-    db.session.commit()
+    db.session.flush()
     return track
 
 
-def create_season(year: int):
-    season_events = fastf1.get_event_schedule(year)
-
-    number_of_sprints = 0
-    for counter, event in season_events.Session3.items():
-        if event == 'Sprint':
-            number_of_sprints += 1
-
+def create_season(year: int, schedule) -> Season:
+    """Legt Saison und Rennen aus dem FastF1-Kalender an. Speichern (commit) muss der Aufrufer."""
     season = Season(
         year=year,
-        number_of_races=season_events.shape[0] - 1,
-        number_of_sprints=number_of_sprints,
+        number_of_races=len(schedule),
+        number_of_sprints=int((schedule["Session2"] == "Sprint Qualifying").sum()),
         standings={},
         finished=False,
     )
     db.session.add(season)
-    db.session.commit()
+    db.session.flush()
 
-    add_races_for_season(year, season)
-
+    for _, event in schedule.iterrows():
+        track = create_track(event["EventName"], event["Country"], event["Location"])
+        is_sprint = event["Session2"] == "Sprint Qualifying"
+        db.session.add(Race(
+            season=season.id,
+            track=track.id,
+            round=int(event["RoundNumber"]),
+            finished=False,
+            is_sprint=is_sprint,
+            deadline_sprint_quali=event["Session2DateUtc"].to_pydatetime() if is_sprint else None,
+            deadline_sprint=event["Session3DateUtc"].to_pydatetime() if is_sprint else None,
+            deadline_quali=event["Session4DateUtc"].to_pydatetime(),
+            deadline_race=event["Session5DateUtc"].to_pydatetime(),
+        ))
+    db.session.flush()
     return season
 
-
-def add_races_for_season(year, season):
-    i = 1
-    while True:
-        try:
-            race = fastf1.get_session(year, i, 'Race').event
-            track = create_track(race.EventName, race.Country, race.Location)
-            is_sprint = race.Session2 == 'Sprint Qualifying'
-            new_race = Race(season=season.id,
-                            track=track.id,
-                            round=i,
-                            finished=False,
-                            is_sprint=is_sprint,
-                            deadline_sprint_quali=race.Session2DateUtc if is_sprint else None,
-                            deadline_sprint=race.Session3DateUtc if is_sprint else None,
-                            deadline_quali=race.Session4DateUtc,
-                            deadline_race=race.Session5DateUtc)
-            db.session.add(new_race)
-            db.session.commit()
-            i = i + 1
-        except ValueError:
-            break
 
 def create_new_group(name: str, password: str | None = None, user: User | None = None) -> Group | None:
     if Group.query.filter_by(name=name).first() is not None:

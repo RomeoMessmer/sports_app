@@ -2,24 +2,25 @@
 Ergebnisabruf über FastF1.
 
 check_for_results() ist der einzige Weg, auf dem Ergebnisse in die Datenbank kommen:
-beim Serverstart (init_app), stündlich über den Scheduler und per CLI
+über run_updates() beim Serverstart, stündlich über den Scheduler und per CLI
 (`flask --app app.app update-results`). Ein Rennen wird erst als beendet markiert,
 wenn alle Daten geladen sind. Ergebnis, WM-Punkte und `finished` werden in einer
 Transaktion gespeichert, deshalb kann nichts doppelt gezählt werden.
 """
 import logging
-from datetime import datetime, timezone, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import fastf1
-from fastf1.core import DriverResult, Session
+from fastf1.core import Session
 from fastf1.exceptions import DataNotLoadedError
-from sqlalchemy.exc import IntegrityError
 
 from app.database import db
-from app.models import Season, Race, Driver, DriverNumber, Team
+from app.models import Season, Race
 from app.model_creation import create_season, create_new_group
+from app.route_config.home import current_season
 from app.scoring import score_race
+from app.seasons import load_schedule, start_next_season, sync_drivers, utc_now_naive
 
 log = logging.getLogger(__name__)
 
@@ -30,31 +31,47 @@ fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
 FIRST_SEASON = 2026
 RESULT_DELAY = timedelta(hours=3)  # Rennen dauert ~2h, dann etwas Puffer
 
-
-def utc_now_naive():
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+LINEUP_WINDOW = timedelta(days=2)  # so lange vor dem ersten Qualifying nach dem Training suchen
 
 
 def init_app() -> None:
-    """Beim Serverstart: globale Gruppe und Saisons anlegen, fällige Rennen auswerten."""
+    """Beim Serverstart: globale Gruppe und erste Saison anlegen, dann alles aktualisieren."""
     create_new_group(name="Global Group")  # macht nichts, wenn es sie schon gibt
 
-    year = FIRST_SEASON
-    while Season.query.filter_by(year=year).first() is not None or season_published(year):
-        if Season.query.filter_by(year=year).first() is None:
-            create_season(year)
-        year += 1
+    if Season.query.first() is None:
+        schedule = load_schedule(FIRST_SEASON)
+        if schedule is not None:
+            create_season(FIRST_SEASON, schedule)
+            db.session.commit()
 
-    done = check_for_results()
+    done = run_updates()
     if done:
-        log.info("Ausgewertet: %s", ", ".join(done))
+        log.info("Aktualisiert: %s", ", ".join(done))
 
 
-def season_published(year: int) -> bool:
+def run_updates() -> list[str]:
+    """Ergebnisse, Fahrerfeld und Saisonwechsel. Kann beliebig oft aufgerufen werden."""
+    done = check_for_results()
+    while (season := start_next_season()) is not None:
+        done.append(f"Saison {season.year} gestartet")
+        done += check_for_results()
+    update_lineup()
+    return done
+
+
+def update_lineup() -> None:
+    """Vor dem ersten Rennen: das echte Fahrerfeld aus dem ersten Training übernehmen."""
+    season = current_season()
+    race = season.next_race if season else None
+    if race is None or race.round != 1 or not race.deadline_quali:
+        return
+    if not race.deadline_quali - LINEUP_WINDOW <= utc_now_naive() <= race.deadline_race:
+        return
     try:
-        return not fastf1.get_event_schedule(year).empty
-    except Exception:  # Kalender (noch) nicht abrufbar
-        return False
+        sync_drivers(load_session(season.year, race.round, "FP1"), season)
+    except Exception:  # Training noch nicht gefahren oder Daten noch nicht da
+        db.session.rollback()
+        log.info("Fahrerfeld %s noch nicht verfügbar", season.year)
 
 
 def check_for_results() -> list[str]:
@@ -103,7 +120,7 @@ def fetch_result(season: Season, race: Race) -> dict | None:
     if session.results is None or session.results.empty:
         return None
 
-    add_new_drivers(session, season)
+    sync_drivers(session, season)
     order = finishing_order(session)
     fastest_lap, pit_strategies = lap_data(session)
 
@@ -169,32 +186,3 @@ def strategies(laps) -> list[list[str]]:
         if stints:
             seen.add(tuple(stints))
     return [list(s) for s in sorted(seen)]
-
-
-def add_new_drivers(session: Session, season: Season) -> None:
-    """Legt Fahrer, Teams und Startnummern an, die es in dieser Saison noch nicht gibt."""
-    for number in session.drivers:
-        info = session.get_driver(number)
-        driver = Driver.query.filter_by(name=info.FullName).first()
-        entry = DriverNumber.query.filter_by(season_id=season.id, number=str(number)).first()
-        if entry is not None:
-            continue
-        try:
-            if driver is None:
-                driver = Driver(name=info.FullName, headshot_url=info.HeadshotUrl, code=info.Abbreviation)
-                db.session.add(driver)
-            db.session.add(DriverNumber(
-                driver=driver, season=season, number=str(info.DriverNumber), team=get_or_create_team(info),
-            ))
-            db.session.commit()
-        except IntegrityError:
-            db.session.rollback()
-            log.warning("Fahrer %s (%s) konnte nicht angelegt werden", info.FullName, number)
-
-
-def get_or_create_team(driver: DriverResult) -> Team:
-    team = Team.query.filter_by(name=driver.TeamName).first()
-    if team is None:
-        team = Team(name=driver.TeamName, team_color=driver.TeamColor)
-        db.session.add(team)
-    return team

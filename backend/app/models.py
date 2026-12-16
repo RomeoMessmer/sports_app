@@ -47,7 +47,7 @@ class Season(db.Model):
     number_of_sprints = db.Column(db.Integer)
     champion_driver = db.Column(db.Integer, db.ForeignKey("driver.id"))
     champion_team = db.Column(db.Integer, db.ForeignKey("team.id"))
-    finished = db.Column(db.Boolean)
+    finished = db.Column(db.Boolean)  # True = die App zeigt schon die nächste Saison (app/seasons.py)
     standings = db.Column(db.JSON, default=dict)
 
     driver_numbers = db.relationship(
@@ -73,7 +73,7 @@ class DriverNumber(db.Model):
     season_id = db.Column(
         db.Integer, db.ForeignKey("season.id", ondelete="CASCADE"), primary_key=True
     )
-    number = db.Column(db.String(20), nullable=False, unique=True)
+    number = db.Column(db.String(20), nullable=False)  # eindeutig pro Saison, siehe unten
     team_id = db.Column(db.Integer, db.ForeignKey("team.id"))
 
     driver = db.relationship("Driver", back_populates="season_numbers")

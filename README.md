@@ -61,6 +61,7 @@ backend/
     auth/             # Registrierung, Login (JWT)
     route_config/     # API-Endpoints für Startseite, Gruppen, Tipps und Admin
     scoring.py        # Punkteauswertung
+    seasons.py        # Saisonwechsel und Fahrerfeld
     season_stats.py   # Saisonstatistik einer Gruppe
     results.py        # Ergebnisabruf über FastF1
     cli.py            # CLI-Befehle
@@ -98,7 +99,9 @@ python -m app.seed               # optional: Testdaten (Login: test@example.com 
 python -m app.app                # API auf http://127.0.0.1:5000
 ```
 
-`python -m app.app` legt beim Start fehlende Saisons an, wertet fällige Rennen aus und startet den stündlichen Ergebnisabruf.
+`python -m app.app` legt beim ersten Start die Saison an, wertet fällige Rennen aus und startet den stündlichen Abruf.
+
+**Saisonwechsel:** Nach dem letzten Rennen bleibt der Endstand sichtbar. 30 Tage vor dem ersten Rennen der neuen Saison legt der stündliche Abruf sie an, übernimmt das Fahrerfeld und setzt die Gruppentabellen zurück. Startnummern, Teams und neue Fahrer werden nach dem ersten Training abgeglichen.
 
 ### Frontend
 
@@ -137,7 +140,7 @@ Schlüssel erzeugen: `python -c "import secrets; print(secrets.token_hex(32))"`
 ## CLI-Befehle
 
 ```bash
-flask --app app.app update-results   # fällige Rennen abrufen und auswerten
+flask --app app.app update-results   # fällige Rennen auswerten, neue Saison starten
 flask --app app.app rescore 2026     # alle Rennen einer Saison neu auswerten
 flask --app app.app make-admin NAME  # Nutzer zum Admin machen
 flask --app app.app set-password NAME  # Passwort neu setzen (wird abgefragt)
@@ -184,6 +187,6 @@ Die Tests decken die Punkteregeln, die Admin-Bewertung und die Tippabgabe ab (Um
 
 - Deployment mit HTTPS auf einem eigenen Server
 - Tests für das Frontend
-- Startnummern pro Saison eindeutig statt global (für die Saison 2027)
+- Frühere Saisons in der App ansehen
 - Admin-Oberfläche für Ergebniskorrekturen
 - Konto löschen, Datenschutzerklärung

@@ -3,7 +3,7 @@ import click
 from app.auth.auth import set_password
 from app.models import db, Guess, Race, Season, User
 from app.scoring import score_race, rescore_season
-from app.results import check_for_results
+from app.results import run_updates
 
 
 def register_cli(app):
@@ -33,8 +33,8 @@ def register_cli(app):
 
     @app.cli.command("update-results")
     def update_results():
-        done = check_for_results()
-        click.echo("Ausgewertet: " + (", ".join(done) if done else "nichts fällig"))
+        done = run_updates()
+        click.echo("Aktualisiert: " + (", ".join(done) if done else "nichts fällig"))
 
     @app.cli.command("rescore")
     @click.argument("year", type=int)
