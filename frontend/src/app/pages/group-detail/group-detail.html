@@ -165,7 +165,7 @@
                 </span>
                 <span class="tag">{{ bet.pole }}</span>
                 <span class="tag">{{ bet.fastestLap }}</span>
-                <span class="tag">{{ bet.pitStrategy }}</span>
+                <span class="tag">{{ bet.pitStrategy.join('-') || '–' }}</span>
                 <span class="bets__points">+{{ bet.points ?? 0 }}</span>
               </li>
             }

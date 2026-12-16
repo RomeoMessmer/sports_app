@@ -1,6 +1,10 @@
 <header class="header" [class.header--admin]="auth.isAdmin()">
   <a routerLink="/" class="header__logo">
-    <img src="logo.svg" alt="F1 Tippspiel" class="logo" />
+    <!-- Auf dem Handy nur das Zeichen, sonst fehlt der Platz für den Countdown -->
+    <picture>
+      <source media="(max-width: 480px)" srcset="logo-mark.svg" />
+      <img src="logo.svg" alt="F1 Tippspiel" class="logo" />
+    </picture>
   </a>
 
   @if (!isHome() && nextRace.race(); as race) {

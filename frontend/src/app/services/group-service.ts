@@ -47,7 +47,7 @@ export interface Bet {
   name: string;
   fastestLap: string;
   pole: string;
-  pitStrategy: string;
+  pitStrategy: string[]; // Reifenbuchstaben
   picks: string[] | null; // null = nicht getippt
   points?: number;
 }

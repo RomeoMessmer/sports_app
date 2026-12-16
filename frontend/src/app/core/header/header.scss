@@ -24,6 +24,10 @@ header {
     cursor: pointer;
   }
 
+  picture {
+    display: flex; // sonst bleibt unter dem Bild Platz für eine Textzeile
+  }
+
   .logo {
     height: 48px;
     width: auto;
@@ -60,7 +64,7 @@ header {
   padding: 6px 14px;
   background: black;
   border-radius: 999px;
-  color: inherit;
+  color: white;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 0.2s ease;

@@ -57,6 +57,7 @@ def get_group_data():
 
     season = current_season()
     next_race = season.next_race if season else None
+    to_code = number_to_code_map(season.id) if season else {}
 
     next_race_data = None
     if next_race is not None:
@@ -68,7 +69,8 @@ def get_group_data():
             "name": track.name,
             "deadline": iso_utc(deadline),
             "locked": deadline is None,
-            "myBet": (guess.race_guess or {}).get("top10") if guess and guess.completed else None,
+            "myBet": race_guess_for_client(guess.race_guess, to_code)["top10"]
+                     if guess and guess.completed and guess.race_guess else None,
             "betStatus": get_bet_status(next_race, group),
         }
 
@@ -78,7 +80,7 @@ def get_group_data():
         "memberCount": len(group.users),
         "season": season.year if season else None,
         "nextRace": next_race_data,
-        "lastRaces": get_last_race_guesses(group.id, season.id) if season else [],
+        "lastRaces": get_last_race_guesses(group.id, season.id, to_code) if season else [],
         "standings": group.standings or [],
         "users": [serialize_user(user) for user in group.users],
     }, 200
@@ -91,17 +93,17 @@ def serialize_user(user: User):
     }
 
 
-def serialize_guess(guess: Guess):
-    race_guess = guess.race_guess or {}
+def serialize_guess(guess: Guess, to_code: dict[str, str]):
+    race_guess = race_guess_for_client(guess.race_guess, to_code)
     return {
         "userId": guess.user_id,
         "raceId": guess.race_id,
         "groupId": guess.group_id,
-        "fastestLap": race_guess.get("fastestLap"),
-        "pole": race_guess.get("pole"),
-        "pitStrategy": race_guess.get("pitStrategy"),
+        "fastestLap": race_guess["fastestLap"],
+        "pole": race_guess["pole"],
+        "pitStrategy": race_guess["pitStrategy"],
         "points": guess.points or 0,
-        "picks": race_guess.get("top10") or [],
+        "picks": race_guess["top10"],
     }
 
 
@@ -114,7 +116,7 @@ def get_bet_status(race: Race, group: Group):
     return [{"id": user.id, "hasBet": user.id in done} for user in group.users]
 
 
-def get_last_race_guesses(group_id: int, season_id: int):
+def get_last_race_guesses(group_id: int, season_id: int, to_code: dict[str, str]):
     past_races = []
     races = Race.query.filter_by(season=season_id, finished=True).order_by(Race.round).all()
     for race in races:
@@ -123,10 +125,10 @@ def get_last_race_guesses(group_id: int, season_id: int):
         past_races.append({
             "round": race.round,
             "name": race.get_race_name,
-            "pole": result.get("pole") or "TBD",
-            "fastestLap": result.get("fastest_lap") or "TBD",
-            "bets": [serialize_guess(g) for g in guesses if g.race_guess],
-            "result": result.get("top10") or [],
+            "pole": to_code.get(result.get("pole"), result.get("pole")) or "TBD",
+            "fastestLap": to_code.get(result.get("fastest_lap"), result.get("fastest_lap")) or "TBD",
+            "bets": [serialize_guess(g, to_code) for g in guesses if g.race_guess],
+            "result": [to_code.get(n, n) for n in result.get("top10") or []],
         })
     return past_races
 
@@ -283,6 +285,11 @@ def code_to_number_map(season_id: int) -> dict[str, str]:
     return {d.code: str(dn.number) for d, dn in drivers_of_season(season)}
 
 
+def number_to_code_map(season_id: int) -> dict[str, str]:
+    """Startnummer -> Fahrerkürzel für eine Saison, z. B. {"1": "VER"}."""
+    return {number: code for code, number in code_to_number_map(season_id).items()}
+
+
 @group_bp.post("/post_guess")
 @jwt_required()
 def post_guess():
@@ -347,7 +354,7 @@ def get_guess():
     if guess is None or not (guess.race_guess or guess.sprint_guess):
         return {"guess": None}
 
-    to_code = {number: code for code, number in code_to_number_map(guess.season_id).items()}
+    to_code = number_to_code_map(guess.season_id)
     return {
         "guess": {
             "raceId": guess.race_id,
