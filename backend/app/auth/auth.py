@@ -4,6 +4,7 @@ from flask import Blueprint, abort, current_app, jsonify, request
 from flask_jwt_extended import create_access_token, current_user, jwt_required
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from app.demo import demo_user, is_demo
 from app.limiter import current_user_id, limiter, login_email, was_rejected
 from app.models import Group, User, db
 
@@ -84,6 +85,16 @@ def login():
     if not check_password_hash(user.password if user else DUMMY_HASH, password) or user is None:
         abort(401, description="E-Mail oder Passwort falsch")
 
+    return {"token": issue_token(user), "user": user_json(user)}
+
+
+@auth_bp.post("/demo")
+@limiter.limit("60 per hour")
+def demo_login():
+    """Anmeldung ohne Passwort, nur in der Demo."""
+    user = demo_user() if is_demo() else None
+    if user is None:
+        abort(404, description="Es gibt hier keine Demo")
     return {"token": issue_token(user), "user": user_json(user)}
 
 

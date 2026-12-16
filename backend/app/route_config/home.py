@@ -4,6 +4,7 @@ from flask import Blueprint
 from flask_jwt_extended import jwt_required
 
 from app.database import db
+from app.demo import is_demo
 from app.models import Track, Season
 
 home_bp = Blueprint("home", __name__, url_prefix="/home")
@@ -37,4 +38,4 @@ def current_season():
 def get_home_data():
     season = current_season()
     next_race = serialize_race(season.next_race if season else None)
-    return {"next_race": next_race}
+    return {"next_race": next_race, "demo": is_demo()}

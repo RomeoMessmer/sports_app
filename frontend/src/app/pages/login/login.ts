@@ -1,7 +1,10 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, Observable, of } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../services/auth-service';
+import { AuthData, AuthService } from '../../services/auth-service';
+import { DataService } from '../../services/data-service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ErrorService } from '../../services/error-service';
 
@@ -26,6 +29,15 @@ export class Login {
   private router = inject(Router);
   loading = signal(false);
 
+  /** undefined, bis klar ist, ob der Server eine Demo ist. Ohne Antwort normal anmelden. */
+  private readonly home = toSignal(
+    inject(DataService)
+      .getHome()
+      .pipe(catchError(() => of(null))),
+  );
+  readonly isDemo = computed(() => this.home()?.demo ?? false);
+  readonly ready = computed(() => this.home() !== undefined);
+
   onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -35,7 +47,16 @@ export class Login {
     this.loading.set(true);
     const { email, password } = this.form.getRawValue();
 
-    this.auth.login(email, password).subscribe({
+    this.finish(this.auth.login(email, password));
+  }
+
+  startDemo() {
+    this.loading.set(true);
+    this.finish(this.auth.loginDemo());
+  }
+
+  private finish(request: Observable<AuthData>) {
+    request.subscribe({
       next: () => this.router.navigateByUrl(this.returnUrl() ?? '/'),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);

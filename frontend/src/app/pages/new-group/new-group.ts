@@ -41,8 +41,8 @@ export class NewGroup {
   }
 
   private messageFor(err: HttpErrorResponse): string {
-    if (err.status === 401) return 'E-Mail oder Passwort ist falsch.';
     if (err.status === 0) return 'Der Server ist nicht erreichbar. Prüfe deine Verbindung.';
+    if (err.error?.message) return err.error.message;
     return 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es später erneut.';
   }
 }

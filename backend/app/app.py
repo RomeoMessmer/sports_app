@@ -11,6 +11,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from app.cli import register_cli
 from app.config import Config
 from app.database import init_db, prepare_db
+from app.demo import block_changes
 from app.limiter import limiter
 from app.results import init_app, run_updates
 
@@ -37,6 +38,7 @@ def create_app():
     app.register_blueprint(group_bp)
     app.register_blueprint(home_bp)
     register_cli(app)
+    app.before_request(block_changes)
 
     @app.errorhandler(HTTPException)
     def json_error(error):

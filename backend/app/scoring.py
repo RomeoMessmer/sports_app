@@ -175,7 +175,13 @@ def championship_hits(guessed: dict[str, float], real: dict[str, float], codes: 
 
 
 def score_race(race: Race) -> None:
-    """Setzt Guess.points für alle Tipps eines Rennens und aktualisiert die Gruppen."""
+    """Wertet ein Rennen aus und speichert."""
+    apply_scores(race)
+    db.session.commit()
+
+
+def apply_scores(race: Race) -> None:
+    """Setzt Guess.points für alle Tipps eines Rennens und aktualisiert die Gruppen, ohne commit."""
     if not race.result:
         return
 
@@ -198,7 +204,6 @@ def score_race(race: Race) -> None:
         groups = Group.query.all() if is_complete(race.season) else Group.query.filter(Group.id.in_(group_ids))
         for group in groups:
             update_group(group, race.season)
-    db.session.commit()
 
 
 def is_complete(season_id: int) -> bool:

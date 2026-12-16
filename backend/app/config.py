@@ -10,11 +10,30 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent  # Ordner, in dem diese Datei liegt (app/)
 DB_PATH = BASE_DIR / "instance" / "f1_game.db"
 
+DEMO_DB_PATH = BASE_DIR / "instance" / "demo.db"
+
+
+def settings_for(demo: bool) -> dict:
+    """
+    Die Demo hat immer eine eigene Datenbank, auch wenn DATABASE_URL gesetzt ist, weil sie
+    stündlich gelöscht wird. Mit einem eigenen Schlüssel gelten Demo-Logins nie in der echten App.
+    """
+    key = os.environ["JWT_SECRET_KEY"]
+    if demo:
+        return {"database": f"sqlite:///{DEMO_DB_PATH}", "jwt_key": f"demo:{key}"}
+    return {"database": os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}"), "jwt_key": key}
+
+
+DEMO = os.getenv("DEMO") == "1"
+_settings = settings_for(DEMO)
+
+
 class Config:
+    DEMO = DEMO  # öffentliche Demo mit erfundenen Daten, siehe app/demo.py
     SECRET_KEY = os.environ.get("SECRET_KEY", "devkey")
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}")
+    SQLALCHEMY_DATABASE_URI = _settings["database"]
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
+    JWT_SECRET_KEY = _settings["jwt_key"]
     # Das Frontend schickt das Token per HTTP-Interceptor als "Authorization: Bearer ..."
     JWT_TOKEN_LOCATION = ["headers"]
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=1)

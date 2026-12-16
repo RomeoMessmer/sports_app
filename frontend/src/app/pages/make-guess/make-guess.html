@@ -249,7 +249,7 @@
         [disabled]="!isComplete() || saving()"
         (click)="submit()"
       >
-        {{ saving() ? 'Speichert …' : 'Tipp abgeben' }}
+        {{ saving() ? 'Speichert …' : saved() ? 'Gespeichert ✓' : 'Tipp abgeben' }}
       </button>
     </div>
   } @else {
@@ -359,7 +359,7 @@
         [disabled]="!isSprintComplete()"
         (click)="submitSprint()"
       >
-        Sprint-Tipp abgeben
+        {{ saving() ? 'Speichert …' : saved() ? 'Gespeichert ✓' : 'Sprint-Tipp abgeben' }}
       </button>
     </div>
   }

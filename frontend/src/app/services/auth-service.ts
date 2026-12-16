@@ -42,6 +42,16 @@ export class AuthService {
     );
   }
 
+  /** Nur im Demo-Modus des Servers möglich */
+  loginDemo(): Observable<AuthData> {
+    return this.http.post<AuthData>(`${this.api}/demo`, {}).pipe(
+      tap(({ token, user }) => {
+        localStorage.setItem('token', token);
+        this._user.set(user);
+      }),
+    );
+  }
+
   register(data: RegisterData): Observable<AuthData> {
     return this.http.post<AuthData>(`${this.api}/register`, data).pipe(
       tap(({ token, user }) => {

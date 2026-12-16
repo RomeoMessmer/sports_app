@@ -76,6 +76,9 @@ export class MakeGuess {
   readonly fastestLap = signal<string>('');
   readonly dod = signal<string>('');
   readonly boldPrediction = signal<string>('');
+  /** Kurze Bestätigung auf dem Knopf */
+  readonly saved = signal(false);
+  private savedTimer?: ReturnType<typeof setTimeout>;
   readonly saving = signal(false);
   readonly groupService = inject(GroupService);
   private readonly nextRaceService = inject(NextRaceService);
@@ -209,8 +212,14 @@ export class MakeGuess {
 
   private save(prediction: RacePrediction) {
     this.saving.set(true);
+    this.saved.set(false);
     this.groupService.postGuess(prediction).subscribe({
-      next: () => this.saving.set(false),
+      next: () => {
+        this.saving.set(false);
+        this.saved.set(true);
+        clearTimeout(this.savedTimer);
+        this.savedTimer = setTimeout(() => this.saved.set(false), 2500);
+      },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);
         this.errors.show(err.error?.message ?? 'Der Tipp konnte nicht gespeichert werden.');

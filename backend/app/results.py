@@ -16,6 +16,7 @@ from fastf1.core import Session
 from fastf1.exceptions import DataNotLoadedError
 
 from app.database import db
+from app.demo import is_demo, reset_demo
 from app.models import Season, Race
 from app.model_creation import create_season, create_new_group
 from app.route_config.home import current_season
@@ -41,6 +42,10 @@ LINEUP_WINDOW = timedelta(days=2)  # so lange vor dem ersten Qualifying nach dem
 
 def init_app() -> None:
     """Beim Serverstart: globale Gruppe und erste Saison anlegen, dann alles aktualisieren."""
+    if is_demo():
+        reset_demo()
+        return
+
     create_new_group(name="Global Group")  # macht nichts, wenn es sie schon gibt
 
     if Season.query.first() is None:
@@ -56,6 +61,10 @@ def init_app() -> None:
 
 def run_updates() -> list[str]:
     """Ergebnisse, Fahrerfeld und Saisonwechsel. Kann beliebig oft aufgerufen werden."""
+    if is_demo():  # erfundene Rennen, es gibt nichts abzurufen
+        reset_demo()
+        return ["Demo zurückgesetzt"]
+
     done = check_for_results()
     while (season := start_next_season()) is not None:
         done.append(f"Saison {season.year} gestartet")

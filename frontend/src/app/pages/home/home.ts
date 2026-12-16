@@ -39,7 +39,14 @@ export class HomeComponent {
           RULES,
           { title: 'Weltweite Rangliste', link: '/standings', image: 'tiles/standings.svg' },
         ]
-      : [RULES, { title: 'Anmelden', link: '/login', image: 'tiles/sign-up.svg' }],
+      : [
+          RULES,
+          {
+            title: this.home()?.demo ? 'Demo starten' : 'Anmelden',
+            link: '/login',
+            image: 'tiles/sign-up.svg',
+          },
+        ],
   );
 
   constructor() {

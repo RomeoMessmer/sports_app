@@ -1,5 +1,5 @@
 """
-Testdaten für das F1-Tippspiel.
+Erfundene Testdaten für das F1-Tippspiel, auch für die öffentliche Demo (app/demo.py).
 
 Aufruf im Backend-Ordner (dort, wo auch `flask --app app.app ...` funktioniert):
 
@@ -9,8 +9,8 @@ ACHTUNG: Löscht ALLE Daten in der Datenbank und legt sie neu an.
 Das Schema (Tabellen, Migrationen) bleibt unverändert.
 
 Logins nach dem Seeden (Passwort für alle: test1234):
-    test  – Haupt-Account, in allen Gruppen
-    anna, tom, lisa, max
+    test@example.com (Paul)  – Haupt-Account, in allen Gruppen
+    anna@, tom@, lisa@, max@example.com
 
 Tipps werden PRO GRUPPE gespeichert: ein User hat für jedes Rennen in jeder
 seiner Gruppen einen eigenen Tipp. Alle Daten haben dasselbe Format wie im
@@ -18,18 +18,12 @@ echten Betrieb (Fahrer als Startnummer, Reifen als Name), die Punkte berechnet
 die echte Auswertung aus app/scoring.py.
 """
 
-import json
 import random
 from datetime import datetime, timedelta, timezone
 
 from werkzeug.security import generate_password_hash
 
-import app.app as app_module
-
-# funktioniert mit `app = Flask(...)` und mit einer App-Factory `create_app()`
-app = getattr(app_module, "app", None) or app_module.create_app()
-from app.model_creation import create_new_group
-from app.scoring import RACE_POINTS, SPRINT_POINTS, rescore_season
+from app.scoring import RACE_POINTS, SPRINT_POINTS, apply_scores
 from app.models import (
     db,
     Driver,
@@ -42,8 +36,6 @@ from app.models import (
     Track,
     User,
 )
-
-random.seed(42)  # gleiche Daten bei jedem Lauf
 
 PASSWORD = "test1234"
 NEXT_RACE_IS_SPRINT = True  # auf False setzen, um ein normales Wochenende zu testen
@@ -95,52 +87,71 @@ DRIVERS = [
 NUMBERS = [str(d[3]) for d in DRIVERS]
 STRENGTH = {number: i for i, number in enumerate(NUMBERS)}
 
-# (Name, Land, Stadt, Sprint?) – Runden 1–5 sind vorbei, 6 ist das nächste Rennen
+# (Name, Land, Stadt, Sprint?) – FINISHED_ROUNDS sind vorbei, danach kommt das nächste Rennen
 TRACKS = [
-    ("Bahrain Grand Prix", "Bahrain", "Sakhir", False),
+    ("Australian Grand Prix", "Australia", "Melbourne", False),
     ("Chinese Grand Prix", "China", "Shanghai", True),
     ("Japanese Grand Prix", "Japan", "Suzuka", False),
     ("Miami Grand Prix", "USA", "Miami", True),
+    ("Canadian Grand Prix", "Canada", "Montréal", False),
     ("Monaco Grand Prix", "Monaco", "Monte Carlo", False),
+    ("Austrian Grand Prix", "Austria", "Spielberg", False),
+    ("British Grand Prix", "UK", "Silverstone", True),
+    ("Belgian Grand Prix", "Belgium", "Spa", False),
+    ("Hungarian Grand Prix", "Hungary", "Budapest", False),
+    ("Dutch Grand Prix", "Netherlands", "Zandvoort", False),
+    ("Italian Grand Prix", "Italy", "Monza", False),
+    ("Singapore Grand Prix", "Singapore", "Singapore", True),
+    ("United States Grand Prix", "USA", "Austin", False),
     ("São Paulo Grand Prix", "Brazil", "São Paulo", NEXT_RACE_IS_SPRINT),
-    ("Las Vegas Grand Prix", "USA", "Las Vegas", False),
     ("Abu Dhabi Grand Prix", "UAE", "Abu Dhabi", False),
 ]
-FINISHED_ROUNDS = 5
+FINISHED_ROUNDS = 14
 
-USERS = ["test", "anna", "tom", "lisa", "max"]
+DEMO_USER = "Paul"
+USERS = {  # Name -> E-Mail
+    "Paul": "test@example.com",
+    "Anna": "anna@example.com",
+    "Tom": "tom@example.com",
+    "Lisa": "lisa@example.com",
+    "Max": "max@example.com",
+}
+
+BOLD_PREDICTIONS = [
+    "Alonso in Q3", "Kein Mercedes in Reihe 1", "Beide Audi in Q3", "Ein Cadillac in Q2", "Haas in den Top 8",
+]
 
 # (Name, Passwort oder None, Mitglieder)
 GROUPS = [
-    ("Büro-Tippspiel", "f1", ["test", "anna", "tom", "lisa", "max"]),
-    ("Familie", None, ["test", "anna", "lisa"]),
-    ("Nur ich", None, ["test"]),  # zum Testen der "Einladen"-Ansicht
+    ("Büro-Tippspiel", "f1", ["Paul", "Anna", "Tom", "Lisa", "Max"]),
+    ("Familie", None, ["Paul", "Anna", "Lisa"]),
+    ("Nur ich", None, ["Paul"]),  # zum Testen der "Einladen"-Ansicht
 ]
 
 # Wer in welcher Gruppe bei welchem abgeschlossenen Rennen NICHT getippt hat
 # (für "kein Tipp" in der Tippeinsicht): (User, Gruppe, Runde)
 SKIPPED = {
-    ("max", "Büro-Tippspiel", 1),
-    ("lisa", "Büro-Tippspiel", 3),
-    ("tom", "Büro-Tippspiel", 5),
-    ("anna", "Familie", 2),
-    ("test", "Familie", 4),
+    ("Max", "Büro-Tippspiel", 1),
+    ("Lisa", "Büro-Tippspiel", 3),
+    ("Tom", "Büro-Tippspiel", 5),
+    ("Anna", "Familie", 2),
+    ("Paul", "Familie", 4),
 }
 
 # Tipps fürs nächste Rennen, pro Gruppe: User -> was schon getippt wurde
 NEXT_RACE_GUESSES = {
     "Büro-Tippspiel": {
-        "test": {"race": True, "sprint": True},   # komplett → Formular vorbefüllt
-        "anna": {"race": True, "sprint": False},  # nur Rennen
-        "lisa": {"race": False, "sprint": True},  # nur Sprint
-        # tom und max: noch nicht getippt
+        "Paul": {"race": True, "sprint": True},   # komplett → Formular vorbefüllt
+        "Anna": {"race": True, "sprint": False},  # nur Rennen
+        "Lisa": {"race": False, "sprint": True},  # nur Sprint
+        # Tom und Max: noch nicht getippt
     },
     "Familie": {
-        "test": {"race": True, "sprint": False},  # gleicher User, anderer Stand
-        "anna": {"race": True, "sprint": True},
-        # lisa: noch nicht getippt
+        "Paul": {"race": True, "sprint": False},  # gleicher User, anderer Stand
+        "Anna": {"race": True, "sprint": True},
+        # Lisa: noch nicht getippt
     },
-    # "Nur ich": test hat hier noch nicht getippt → "Jetzt tippen"
+    # "Nur ich": Paul hat hier noch nicht getippt → "Jetzt tippen"
 }
 
 STRATEGIES = [
@@ -182,6 +193,7 @@ def make_result(is_sprint: bool) -> dict:
         # Strategien, die tatsächlich gefahren wurden
         "pit_strategies": sorted({tuple(random.choice(STRATEGIES)) for _ in range(4)}),
         "points": points,
+        "dod": random.choice(order[:4]),
     }
     result["pit_strategies"] = [list(s) for s in result["pit_strategies"]]
     if is_sprint:
@@ -200,7 +212,15 @@ def make_race_guess() -> dict:
         "pole": noisy_order(4)[0],
         "fastestLap": random.choice(order[:6]),
         "pitStrategy": random.choice(STRATEGIES),
+        "dod": random.choice(order[:4]),
+        "boldPrediction": random.choice(BOLD_PREDICTIONS),
     }
+
+
+def make_judgments(is_sprint: bool) -> dict:
+    """Was sonst der Admin bewertet: ungefähr jeder vierte Tipp stimmt."""
+    fields = ["bold_prediction"] + (["sprint_overperformer", "sprint_underperformer"] if is_sprint else [])
+    return {field: random.random() < 0.25 for field in fields}
 
 
 def make_sprint_guess() -> dict:
@@ -219,19 +239,20 @@ def make_sprint_guess() -> dict:
     }
 
 
-def clear_db():
-    for table in reversed(db.metadata.sorted_tables):
-        db.session.execute(table.delete())
-    db.session.commit()
-
-
 # --------------------------------------------------------------------------- #
 # Seed
 # --------------------------------------------------------------------------- #
 
 
-def seed():
-    clear_db()
+def seed(password: str = PASSWORD) -> None:
+    """
+    Löscht alles und legt die Testdaten neu an. Alles in einer Transaktion, damit niemand
+    zwischendurch eine leere Datenbank sieht.
+    """
+    random.seed(42)  # gleiche Daten bei jedem Lauf
+    for table in reversed(db.metadata.sorted_tables):
+        db.session.execute(table.delete())
+    db.session.expunge_all()
     now = datetime.now(timezone.utc)
     today_14 = now.replace(hour=14, minute=0, second=0, microsecond=0)
 
@@ -291,11 +312,12 @@ def seed():
 
     # Nutzer
     users = {}
-    for username in USERS:
+    password_hash = generate_password_hash(password)
+    for username, email in USERS.items():
         user = User(
             username=username,
-            email=f"{username}@example.com",
-            password=generate_password_hash(PASSWORD),
+            email=email,
+            password=password_hash,
             championships=0,
         )
         db.session.add(user)
@@ -303,10 +325,10 @@ def seed():
 
     # Gruppen
     groups = []
-    for name, password, members in GROUPS:
+    for name, group_password, members in GROUPS:
         group = Group(
             name=name,
-            password=generate_password_hash(password) if password else None,
+            password=generate_password_hash(group_password) if group_password else None,
             users=[users[m] for m in members],
         )
         db.session.add(group)
@@ -321,7 +343,6 @@ def seed():
     season.standings = standings
 
     # Tipps für abgeschlossene Rennen – für jede Gruppe eigene Tipps
-    guess_count = 0
     for race, result in races[:FINISHED_ROUNDS]:
         for group in groups:
             for user in group.users:
@@ -336,9 +357,9 @@ def seed():
                         completed=True,
                         race_guess=make_race_guess(),
                         sprint_guess=make_sprint_guess() if race.is_sprint else None,
+                        judgments=make_judgments(race.is_sprint),
                     )
                 )
-                guess_count += 1
 
     # Tipps für das nächste Rennen (noch ohne Punkte), ebenfalls pro Gruppe
     next_race, _ = races[FINISHED_ROUNDS]
@@ -365,29 +386,22 @@ def seed():
                     points=None,
                 )
             )
-            guess_count += 1
-
-    db.session.commit()
 
     # Neue User landen bei der Registrierung in der globalen Gruppe
-    global_group = create_new_group("Global Group")
-    global_group.users.extend(users.values())
-    db.session.commit()
+    db.session.add(Group(name="Global Group", users=list(users.values())))
+    db.session.flush()
 
     # Punkte, Gruppentabellen und Tipp-WM mit der echten Auswertung berechnen
-    rescore_season(season.id)
-
-    # Zusammenfassung
-    print("Testdaten angelegt:")
-    print(f"  Saison {season.year}: {len(DRIVERS)} Fahrer, {len(TEAMS)} Teams")
-    print(f"  {FINISHED_ROUNDS} abgeschlossene Rennen, nächstes: Runde {next_race.round} "
-          f"({TRACKS[next_race.round - 1][0]}, Sprint: {next_race.is_sprint})")
-    print(f"  Gruppen: {', '.join(g.name for g in groups)}")
-    print(f"  {guess_count} Tipps (pro User, Gruppe und Rennen)")
-    print(f"  Logins: {', '.join(u + '@example.com' for u in USERS)} – Passwort: {PASSWORD}")
-    print(f"  Gruppenpasswort 'Büro-Tippspiel': f1")
+    for race, _ in races[:FINISHED_ROUNDS]:
+        apply_scores(race)
+    db.session.commit()
 
 
 if __name__ == "__main__":
-    with app.app_context():
+    from app.app import create_app
+
+    with create_app().app_context():
         seed()
+        print(f"Testdaten angelegt: {len(TRACKS)} Rennen, {Guess.query.count()} Tipps")
+        print(f"Logins: {', '.join(USERS.values())} – Passwort: {PASSWORD}")
+        print("Gruppenpasswort 'Büro-Tippspiel': f1")

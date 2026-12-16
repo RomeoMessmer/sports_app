@@ -21,6 +21,7 @@ export interface Group {
 export interface HomeData {
   groups: Group[];
   next_race: NextRace | null;
+  demo: boolean; // öffentliche Demo: Anmeldung ohne Passwort, nur Tippen möglich
 }
 
 @Injectable({ providedIn: 'root' })

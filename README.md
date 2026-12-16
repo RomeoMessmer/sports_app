@@ -124,6 +124,7 @@ Die App läuft dann unter http://localhost:4200. Anfragen an `/api` leitet der D
 | `F1_USERNAME`, `F1_PASSWORD` | F1-Account für den Ergebnisabruf über FastF1 |
 | `FRONTEND_ORIGIN` | optional, erlaubter CORS-Origin (Standard `http://localhost:4200`) |
 | `DATABASE_URL` | optional, andere Datenbank als `app/instance/f1_game.db` |
+| `DEMO` | optional, `1` startet die öffentliche Demo mit erfundenen Daten, siehe unten |
 | `TRUSTED_PROXIES` | optional, Anzahl der Reverse Proxys vor der App (Standard 0), siehe unten |
 | `RATELIMIT_STORAGE_URI` | optional, gemeinsamer Speicher für die Begrenzung bei mehreren Prozessen |
 | `FLASK_DEBUG` | optional, `1` aktiviert den Debug-Modus. Nie auf dem Server |
@@ -137,6 +138,20 @@ Schlüssel erzeugen: `python -c "import secrets; print(secrets.token_hex(32))"`
 - Mit **einem** Prozess starten (mehrere Threads sind in Ordnung) oder `RATELIMIT_STORAGE_URI` setzen, sonst zählt jeder Prozess für sich.
 - Bei jedem Deployment `flask --app app.app db upgrade` ausführen und `update-results` stündlich per Cron starten. Beides passiert nur bei `python -m app.app` automatisch.
 - `app.seed` nie auf dem Server ausführen: Es löscht alle Daten und legt Konten mit bekanntem Passwort an.
+
+## Öffentliche Demo
+
+Mit `DEMO=1` startet die App als Demo: Auf der Login-Seite gibt es statt des Formulars einen Knopf, und Besucher spielen ohne Passwort als Paul in erfundenen Gruppen.
+
+```bash
+cd backend
+DEMO=1 python -m app.app
+```
+
+- Die Demo nutzt immer `app/instance/demo.db`, auch wenn `DATABASE_URL` gesetzt ist, und eigene Login-Tokens. Echte Gruppen und Konten sind nicht erreichbar.
+- Besucher können nur Tipps abgeben. Passwort ändern, Gruppen erstellen und beitreten ist gesperrt, freie Texte werden nicht gespeichert.
+- Beim Start und danach stündlich (`update-results`) wird alles zurückgesetzt.
+- Auf einem Server läuft sie als eigener Prozess mit eigener Adresse neben der echten App. Vor dem ersten Start dort `DEMO=1 flask --app app.app db upgrade` und `DEMO=1 flask --app app.app update-results` ausführen.
 
 ## CLI-Befehle
 

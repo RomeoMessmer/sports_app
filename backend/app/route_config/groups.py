@@ -5,6 +5,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from werkzeug.security import check_password_hash
 
 from app.database import db
+from app.demo import is_demo
 from app.limiter import current_user_id, limiter, was_rejected
 from app.model_creation import create_new_group
 from app.models import User, Group, Driver, Season, DriverNumber, Race, Guess, Track
@@ -360,6 +361,8 @@ def post_guess():
         db.session.add(guess)
 
     if race_guess:
+        if is_demo():  # freier Text eines Besuchers wäre für alle anderen sichtbar
+            race_guess["boldPrediction"] = (guess.race_guess or {}).get("boldPrediction")
         guess.race_guess = race_guess
         guess.completed = True
     if sprint_guess:
