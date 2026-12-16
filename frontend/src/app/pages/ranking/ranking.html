@@ -1,0 +1,47 @@
+<section class="ranking">
+  <header class="ranking__head">
+    <div>
+      @if (data()?.season; as season) {
+        <p class="eyebrow">Saison {{ season }}</p>
+      }
+      <h1>Weltweite Rangliste</h1>
+      <p>Alle Spieler aus allen Gruppen. Wer in mehreren Gruppen tippt, steht mehrfach drin.</p>
+    </div>
+  </header>
+
+  @if (data(); as d) {
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th>Spieler</th>
+            <th>Gruppe</th>
+            <th class="num">Punkte</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of d.entries; track e.groupId + '-' + e.userId) {
+            <tr [class.is-me]="e.userId === currentUserId()">
+              <td class="rank">{{ e.rank }}</td>
+              <td class="name">{{ e.username }}</td>
+              <td class="group">{{ e.group }}</td>
+              <td class="num points">{{ e.points }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="state">Es gibt noch keine Spieler in einer Gruppe.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (ranking.error()) {
+    <p class="card state">
+      Die Rangliste konnte nicht geladen werden.
+      <button type="button" class="link-btn" (click)="ranking.reload()">Erneut versuchen</button>
+    </p>
+  } @else {
+    <p class="card state">Lade Rangliste…</p>
+  }
+</section>

@@ -26,6 +26,7 @@ Die Screenshots zeigen erfundene Testdaten.
 - **Konten:** Registrierung nur mit Einladungscode, Passwort änderbar. Ein Passwortwechsel meldet alle anderen Geräte ab.
 - **Tippeinsicht:** pro Rennen die Tipps aller Mitglieder neben dem echten Ergebnis, Treffer markiert.
 - **Saisonstatistik:** Punkteverlauf der Gruppe als Liniendiagramm, dazu Bestleistungen und Trefferquoten pro Kategorie, für die Gruppe und jeden Spieler einzeln. Frühere Saisons bleiben auswählbar.
+- **Weltweite Rangliste:** alle Spieler aller Gruppen nach Punkten. Wer in mehreren Gruppen tippt, steht mehrfach drin.
 - **WM-Vergleich:** Aus den Tipps jedes Spielers entsteht eine eigene Fahrer-WM, die mit der echten verglichen wird. Nach dem letzten Rennen kommt der Bonus daraus automatisch in die Gruppentabelle.
 
 ## Tech-Stack

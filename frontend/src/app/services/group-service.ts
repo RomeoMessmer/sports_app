@@ -15,6 +15,21 @@ export interface GroupInfo {
   password: boolean; // true = Beitritt nur mit Passwort
 }
 
+/** Ein Spieler in einer Gruppe. Wer in mehreren Gruppen tippt, kommt mehrfach vor */
+export interface RankingEntry {
+  rank: number;
+  userId: number;
+  username: string;
+  groupId: number;
+  group: string;
+  points: number;
+}
+
+export interface Ranking {
+  season: number | null;
+  entries: RankingEntry[];
+}
+
 export interface Group {
   id: number;
   name: string;
@@ -181,6 +196,10 @@ export class GroupService {
     return this.http.get<GroupStatistics>(`${this.api}/${groupId}/statistics`, {
       params: season ? { season } : {},
     });
+  }
+
+  getRanking(): Observable<Ranking> {
+    return this.http.get<Ranking>(`${this.api}/ranking`);
   }
 
   getAllGroups(): Observable<GroupInfo[]> {

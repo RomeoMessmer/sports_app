@@ -166,6 +166,29 @@ def get_all_groups():
     return {"groups": groups}, 200
 
 
+@group_bp.get("/ranking")
+@jwt_required()
+def get_ranking():
+    """
+    Weltweite Rangliste: alle Spieler aller Gruppen. Wer in mehreren Gruppen tippt, steht
+    mehrfach drin. Bei gleichen Punkten teilen sich Spieler den Platz (1, 1, 3).
+    """
+    season = current_season()
+    entries = []
+    for group in Group.query.options(db.selectinload(Group.users)).all():
+        points = {s["user_id"]: s["points"] for s in group.standings or []}
+        entries += [
+            {"userId": u.id, "username": u.username, "groupId": group.id, "group": group.name,
+             "points": points.get(u.id, 0)}  # nach der letzten Auswertung beigetreten: noch 0
+            for u in group.users
+        ]
+    entries.sort(key=lambda e: (-e["points"], e["username"].lower(), e["group"].lower()))
+    for index, entry in enumerate(entries):
+        tied = index > 0 and entries[index - 1]["points"] == entry["points"]
+        entry["rank"] = entries[index - 1]["rank"] if tied else index + 1
+    return {"season": season.year if season else None, "entries": entries}
+
+
 @group_bp.post("/new_group")
 @jwt_required()
 def create_group():

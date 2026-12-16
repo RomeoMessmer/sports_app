@@ -1,0 +1,112 @@
+@use '../../../styles/surface' as *;
+
+.ranking {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.ranking__head {
+  @include page-head;
+}
+
+p.eyebrow.eyebrow {
+  @include eyebrow;
+  margin-bottom: 2px;
+}
+
+.card {
+  @include surface;
+  margin: 0;
+  padding: 12px 24px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 8px 6px;
+  border-bottom: 1px solid $border;
+  color: $muted;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+td {
+  padding: 12px 6px;
+  border-bottom: 1px solid $border;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.rank {
+  width: 40px;
+}
+
+td.rank {
+  color: $muted;
+  font-weight: 800;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.name,
+.group {
+  overflow-wrap: anywhere; // lange Namen schieben die Punkte nicht aus der Karte
+}
+
+.group {
+  color: $muted;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.points {
+  font-weight: 800;
+}
+
+.is-me {
+  background: rgba(215, 38, 61, 0.07);
+
+  .rank,
+  .name {
+    color: $accent;
+  }
+}
+
+.state {
+  padding: 24px;
+  color: $muted;
+  text-align: center;
+}
+
+.link-btn {
+  @include focus-ring;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 8px 14px;
+  }
+}

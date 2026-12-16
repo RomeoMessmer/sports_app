@@ -57,6 +57,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/join-group/join-group').then((m) => m.JoinGroup),
   },
   {
+    path: 'standings',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/ranking/ranking').then((m) => m.RankingPage),
+  },
+  {
     path: 'password',
     canActivate: [authGuard],
     loadComponent: () =>
