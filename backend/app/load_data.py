@@ -20,6 +20,7 @@ Fahrer werden als Startnummer gespeichert (z. B. "63"), Reifen als Name (z. B. "
 import argparse
 import json
 import re
+import secrets
 import sys
 
 from werkzeug.security import generate_password_hash
@@ -138,6 +139,13 @@ def convert(entry, numbers, report):
     return race_guess, sprint_guess
 
 
+def new_user(username, report):
+    """Konto mit zufälligem Passwort: Login erst möglich, wenn eines gesetzt wurde."""
+    report.warn(username, f"neues Konto – Passwort setzen mit: flask --app app.app set-password {username}")
+    return User(username=username, password=generate_password_hash(secrets.token_urlsafe(32)),
+                email=f"{username.lower()}@example.com")
+
+
 def clean_text(text):
     if not text:
         return None
@@ -166,10 +174,10 @@ def main():
         user_1 = User.query.filter_by(username="Leti").first()
         user_2 = User.query.filter_by(username="Romeo").first()
         if user_1 is None:
-            user_1 = User(username="Leti", password=generate_password_hash("test1234"), email="leti@example.com")
+            user_1 = new_user("Leti", report)
             db.session.add(user_1)
         if user_2 is None:
-            user_2 = User(username="Romeo", password=generate_password_hash("test1234"), email="romeo@example.com")
+            user_2 = new_user("Romeo", report)
             db.session.add(user_2)
         if group is None:
             group = create_new_group(args.group)

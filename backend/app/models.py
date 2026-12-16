@@ -96,6 +96,8 @@ class Group(db.Model):
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     is_admin = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    # wird bei jedem Passwortwechsel erhöht, ältere Tokens sind dann ungültig
+    token_version = db.Column(db.Integer, nullable=False, default=0, server_default="0")
     username = db.Column(db.String(80), unique=True)
     password = db.Column(db.String(80))
     email = db.Column(db.String(80), unique=True)

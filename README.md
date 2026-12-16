@@ -16,6 +16,7 @@ Entstanden ist das Projekt aus unserer Tipprunde, die wir vorher per Chat gefüh
 - **Tippschluss:** Der Renn-Tipp ist ab dem Qualifying gesperrt, der Sprint-Tipp ab dem Sprint-Qualifying. Die Tipps der anderen werden erst nach dem Rennen sichtbar.
 - **Automatische Auswertung:** Ein stündlicher Job prüft, ob neue Ergebnisse verfügbar sind, lädt sie über [FastF1](https://github.com/theOehrly/Fast-F1) und berechnet Punkte und Tabellen neu.
 - **Admin-Seite:** Admins bewerten unter `/admin` Bold Predictions sowie Over- und Underperformer und tragen den Driver of the Day ein. Danach werden Punkte und Tabellen neu berechnet.
+- **Konten:** Registrierung nur mit Einladungscode, Passwort änderbar. Ein Passwortwechsel meldet alle anderen Geräte ab.
 - **Tippeinsicht:** pro Rennen die Tipps aller Mitglieder neben dem echten Ergebnis, Treffer markiert.
 - **WM-Vergleich:** Aus den Tipps jedes Spielers entsteht eine eigene Fahrer-WM, die am Saisonende mit der echten verglichen wird.
 
@@ -38,6 +39,7 @@ Angular-Frontend ──HTTP/JSON──▶ Flask-API ──▶ SQLAlchemy ──�
 
 - **Authentifizierung:** Login liefert ein JWT, das ein HTTP-Interceptor bei jeder Anfrage mitschickt. Das Backend bestimmt den Nutzer immer aus dem Token, nie aus dem Request-Body.
 - **Berechtigungen im Backend:** Tippschluss und Gruppenmitgliedschaft prüft der Server, nicht nur das Frontend.
+- **Begrenzte Versuche:** Fehlgeschlagene Logins, Einladungscodes und Gruppenpasswörter sind pro IP-Adresse bzw. Konto begrenzt (Flask-Limiter).
 - **Ein Datenformat:** Das Frontend arbeitet mit Fahrerkürzeln (`VER`) und Reifenbuchstaben (`M`). Gespeichert und ausgewertet wird mit Startnummern und Reifennamen, genau wie FastF1 die Ergebnisse liefert. Umgerechnet wird nur an der API-Grenze.
 - **Idempotente Auswertung:** Punkte und Tabellen werden bei jeder Auswertung komplett aus den gespeicherten Tipps neu berechnet statt aufaddiert. Dadurch kann man nach Korrekturen oder Importen beliebig oft neu auswerten, ohne dass Punkte doppelt zählen.
 
@@ -56,7 +58,7 @@ backend/
     seed.py           # Testdaten
     load_data.py      # Import der alten Tipps aus dem Chat
     migrations/       # Alembic-Migrationen
-  tests/              # pytest: Punkteauswertung, Tippabgabe und Admin-API
+  tests/              # pytest: Punkteauswertung, Tippabgabe, Konten und Admin-API
 frontend/
   src/app/
     core/             # Header
@@ -105,12 +107,23 @@ Die App läuft dann unter http://localhost:4200. Anfragen an `/api` leitet der D
 |---|---|
 | `SECRET_KEY` | Flask-Signaturschlüssel |
 | `JWT_SECRET_KEY` | Schlüssel zum Signieren der Login-Tokens |
+| `INVITE_CODE` | Einladungscode für die Registrierung. Leer = Registrierung geschlossen |
 | `F1_USERNAME`, `F1_PASSWORD` | F1-Account für den Ergebnisabruf über FastF1 |
 | `FRONTEND_ORIGIN` | optional, erlaubter CORS-Origin (Standard `http://localhost:4200`) |
 | `DATABASE_URL` | optional, andere Datenbank als `app/instance/f1_game.db` |
-| `FLASK_DEBUG` | optional, `1` aktiviert den Debug-Modus |
+| `TRUSTED_PROXIES` | optional, Anzahl der Reverse Proxys vor der App (Standard 0), siehe unten |
+| `RATELIMIT_STORAGE_URI` | optional, gemeinsamer Speicher für die Begrenzung bei mehreren Prozessen |
+| `FLASK_DEBUG` | optional, `1` aktiviert den Debug-Modus. Nie auf dem Server |
 
 Schlüssel erzeugen: `python -c "import secrets; print(secrets.token_hex(32))"`
+
+## Auf einem Server
+
+- `python -m app.app` ist nur für die Entwicklung. Auf dem Server einen WSGI-Server (z. B. gunicorn) hinter einem Reverse Proxy mit HTTPS verwenden. Der Proxy muss wie der Dev-Server das `/api` aus dem Pfad entfernen.
+- `TRUSTED_PROXIES=1` setzen. Sonst sehen alle Anfragen aus, als kämen sie vom Proxy, und falsche Logins einer Person sperren alle. Ohne Proxy muss der Wert 0 bleiben.
+- Mit **einem** Prozess starten (mehrere Threads sind in Ordnung) oder `RATELIMIT_STORAGE_URI` setzen, sonst zählt jeder Prozess für sich.
+- Bei jedem Deployment `flask --app app.app db upgrade` ausführen und `update-results` stündlich per Cron starten. Beides passiert nur bei `python -m app.app` automatisch.
+- `app.seed` nie auf dem Server ausführen: Es löscht alle Daten und legt Konten mit bekanntem Passwort an.
 
 ## CLI-Befehle
 
@@ -118,6 +131,7 @@ Schlüssel erzeugen: `python -c "import secrets; print(secrets.token_hex(32))"`
 flask --app app.app update-results   # fällige Rennen abrufen und auswerten
 flask --app app.app rescore 2026     # alle Rennen einer Saison neu auswerten
 flask --app app.app make-admin NAME  # Nutzer zum Admin machen
+flask --app app.app set-password NAME  # Passwort neu setzen (wird abgefragt)
 flask --app app.app judge ID FELD true  # manuell bewertete Tipps, z. B. bold_prediction
 ```
 
@@ -162,4 +176,4 @@ Die Tests decken die Punkteregeln, die Admin-Bewertung und die Tippabgabe ab (Um
 - Tests für das Frontend
 - Startnummern pro Saison eindeutig statt global (für die Saison 2027)
 - Admin-Oberfläche für Ergebniskorrekturen
-- Begrenzung von Login-Versuchen
+- Konto löschen, Datenschutzerklärung

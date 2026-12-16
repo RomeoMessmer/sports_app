@@ -47,6 +47,11 @@ export class Logout {
     });
   }
 
+  changePassword() {
+    this.close();
+    this.router.navigate(['/password']);
+  }
+
   onClose() {
     this.closed.emit();
   }

@@ -13,12 +13,7 @@
 
   <div class="container" [class.container--four]="tiles().length === 4">
     @for (tile of tiles(); track tile.link) {
-      <app-image-tile
-        [image]="tile.image"
-        [video]="tile.video"
-        [title]="tile.title"
-        [link]="tile.link"
-      />
+      <app-image-tile [image]="tile.image" [title]="tile.title" [link]="tile.link" />
     }
   </div>
 </div>

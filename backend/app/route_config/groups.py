@@ -5,6 +5,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from werkzeug.security import check_password_hash
 
 from app.database import db
+from app.limiter import current_user_id, limiter, was_rejected
 from app.model_creation import create_new_group
 from app.models import User, Group, Driver, Season, DriverNumber, Race, Guess, Track
 from app.route_config.home import current_season
@@ -181,6 +182,7 @@ def create_group():
 
 
 @group_bp.post("/join_group")
+@limiter.limit("10 per hour", key_func=current_user_id, deduct_when=was_rejected)
 @jwt_required()
 def join_group():
     user = db.session.get(User, int(get_jwt_identity()))

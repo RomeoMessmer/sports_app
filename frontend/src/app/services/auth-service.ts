@@ -13,6 +13,7 @@ export interface RegisterData {
   email: string;
   username: string;
   password: string;
+  inviteCode: string;
 }
 
 export interface AuthData {
@@ -41,13 +42,20 @@ export class AuthService {
     );
   }
 
-  register(username: string, password: string, email: string): Observable<AuthData> {
-    return this.http.post<AuthData>(`${this.api}/register`, { username, password, email }).pipe(
+  register(data: RegisterData): Observable<AuthData> {
+    return this.http.post<AuthData>(`${this.api}/register`, data).pipe(
       tap(({ token, user }) => {
         localStorage.setItem('token', token);
         this._user.set(user);
       }),
     );
+  }
+
+  /** Meldet alle anderen Geräte ab, dieses bekommt ein neues Token. */
+  changePassword(currentPassword: string, newPassword: string): Observable<{ token: string }> {
+    return this.http
+      .post<{ token: string }>(`${this.api}/change_password`, { currentPassword, newPassword })
+      .pipe(tap(({ token }) => localStorage.setItem('token', token)));
   }
 
   logout(): Observable<void> {

@@ -19,4 +19,13 @@ class Config:
     JWT_TOKEN_LOCATION = ["headers"]
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=1)
 
+    # Ohne Einladungscode ist die Registrierung geschlossen
+    INVITE_CODE = os.getenv("INVITE_CODE", "").strip()
+
+    # Anzahl der Reverse Proxys (nginx, Caddy) vor der App. Nur dann wird X-Forwarded-For vertraut,
+    # sonst könnte jeder seine IP-Adresse fälschen und die Begrenzung der Login-Versuche umgehen.
+    TRUSTED_PROXIES = int(os.getenv("TRUSTED_PROXIES", "0"))
+    RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
+    MAX_CONTENT_LENGTH = 64 * 1024  # Tipps und Logins sind viel kleiner
+
     FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:4200")

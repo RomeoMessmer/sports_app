@@ -4,7 +4,7 @@
     <div class="login" [formGroup]="form">
       <input type="text" placeholder="Benutzername" formControlName="username" />
       @if (form.controls.username.touched && form.controls.username.invalid) {
-        <span class="field-error">Bitte gib eine gültige E-Mail-Adresse ein.</span>
+        <span class="field-error">Der Benutzername braucht mindestens 3 Zeichen.</span>
       }
       <input type="email" placeholder="E-Mail" formControlName="email" />
       @if (form.controls.email.touched && form.controls.email.invalid) {
@@ -12,9 +12,18 @@
       }
       <input type="password" placeholder="Passwort" formControlName="password" />
       @if (form.controls.password.touched && form.controls.password.invalid) {
-        <span class="field-error">Bitte gib ein gültiges Passwort ein.</span>
+        <span class="field-error">Das Passwort braucht mindestens 8 Zeichen.</span>
       }
-      <button type="submit" (click)="onSubmit()">Anmelden</button>
+      <input
+        type="text"
+        placeholder="Einladungscode"
+        formControlName="inviteCode"
+        autocomplete="off"
+      />
+      @if (form.controls.inviteCode.touched && form.controls.inviteCode.invalid) {
+        <span class="field-error">Den Code bekommst du von der Person, die dich einlädt.</span>
+      }
+      <button type="submit" (click)="onSubmit()">Registrieren</button>
     </div>
   </div>
 </div>

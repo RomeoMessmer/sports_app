@@ -44,6 +44,7 @@ export class Login {
 
   private messageFor(err: HttpErrorResponse): string {
     if (err.status === 401) return 'E-Mail oder Passwort ist falsch.';
+    if (err.status === 429) return err.error?.message ?? 'Zu viele Versuche.';
     if (err.status === 0) return 'Der Server ist nicht erreichbar. Prüfe deine Verbindung.';
     return 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es später erneut.';
   }

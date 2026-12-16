@@ -1,5 +1,6 @@
 # app/cli.py
 import click
+from app.auth.auth import set_password
 from app.models import db, Guess, Race, Season, User
 from app.scoring import score_race, rescore_season
 from app.results import check_for_results
@@ -15,6 +16,20 @@ def register_cli(app):
         user.is_admin = True
         db.session.commit()
         click.echo(f"{username} ist jetzt Admin")
+
+    @app.cli.command("set-password")
+    @click.argument("username")
+    @click.password_option(prompt="Neues Passwort", confirmation_prompt="Passwort wiederholen")
+    def set_password_command(username, password):
+        user = User.query.filter_by(username=username).first()
+        if user is None:
+            raise click.ClickException(f"User '{username}' gibt es nicht")
+        try:
+            set_password(user, password)
+        except ValueError as error:
+            raise click.ClickException(str(error))
+        db.session.commit()
+        click.echo(f"Passwort von {username} geändert (Login-E-Mail: {user.email})")
 
     @app.cli.command("update-results")
     def update_results():

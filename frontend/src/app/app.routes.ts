@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './services/admin-guard';
+import { authGuard } from './services/auth-guard';
 
 export const routes: Routes = [
   {
@@ -44,6 +45,12 @@ export const routes: Routes = [
   {
     path: 'all_groups',
     loadComponent: () => import('./pages/join-group/join-group').then((m) => m.JoinGroup),
+  },
+  {
+    path: 'password',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/change-password/change-password').then((m) => m.ChangePassword),
   },
   {
     path: 'admin',

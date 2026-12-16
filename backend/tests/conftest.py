@@ -6,12 +6,14 @@ import pytest
 # Vor dem Import der App setzen: eigene In-Memory-Datenbank, kein .env nötig
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-only-used-in-the-test-suite")
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+os.environ["INVITE_CODE"] = "boxbox"
 
 from flask_jwt_extended import create_access_token  # noqa: E402
 from werkzeug.security import generate_password_hash  # noqa: E402
 
 from app.app import create_app  # noqa: E402
 from app.database import db  # noqa: E402
+from app.limiter import limiter  # noqa: E402
 from app.models import Driver, DriverNumber, Group, Race, Season, Team, Track, User  # noqa: E402
 
 DRIVERS = [
@@ -26,6 +28,7 @@ DRIVERS = [
 def app():
     app = create_app()
     with app.app_context():
+        limiter.reset()
         db.create_all()
         yield app
         db.session.remove()
