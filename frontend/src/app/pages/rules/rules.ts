@@ -31,105 +31,106 @@ export class Rules {
     {
       name: 'Top 10',
       intro:
-        'Predict the ten drivers who finish the race in the points. Only your best result in this group is scored.',
+        'Tippe die zehn Fahrer, die in die Punkte fahren. Nur dein bestes Ergebnis in dieser Gruppe zählt.',
       exclusive: true,
       rules: [
         {
           points: 1000,
-          title: 'Perfect Top 10',
+          title: 'Perfekte Top 10',
           description:
-            'All ten drivers correct, each one in exactly the right position. The jackpot.',
+            'Alle zehn Fahrer richtig und jeder genau auf dem richtigen Platz. Der Jackpot.',
         },
         {
           points: 100,
-          title: 'Top 10 complete',
-          description: 'All ten drivers correct, but not all of them in the right position.',
+          title: 'Top 10 komplett',
+          description: 'Alle zehn Fahrer richtig, aber nicht alle auf dem richtigen Platz.',
         },
         {
           points: 8,
-          title: '8 of 10 drivers',
+          title: '8 von 10 Fahrern',
           description:
-            'At least eight of your ten drivers finish in the Top 10. Positions do not matter.',
+            'Mindestens acht deiner zehn Fahrer kommen in die Top 10. Die Reihenfolge ist egal.',
         },
         {
           points: 6,
-          title: '6 of 10 drivers',
+          title: '6 von 10 Fahrern',
           description:
-            'At least six of your ten drivers finish in the Top 10. Positions do not matter.',
+            'Mindestens sechs deiner zehn Fahrer kommen in die Top 10. Die Reihenfolge ist egal.',
         },
       ],
     },
     {
       name: 'Podium',
       intro:
-        'Your first three picks are your podium. Only the better of the two podium rules is scored.',
+        'Deine ersten drei Plätze sind dein Podium. Nur die bessere der beiden Podium-Regeln zählt.',
       exclusive: true,
       rules: [
         {
           points: 18,
-          title: 'Podium in order',
-          description: 'P1, P2 and P3 all correct and in exactly that order.',
+          title: 'Podium exakt',
+          description: 'P1, P2 und P3 stimmen, und zwar genau in dieser Reihenfolge.',
         },
         {
           points: 15,
-          title: 'Podium, any order',
-          description: 'The right three drivers are on the podium, but in a different order.',
+          title: 'Podium, falsche Reihenfolge',
+          description:
+            'Die richtigen drei Fahrer stehen auf dem Podium, aber in anderer Reihenfolge.',
         },
       ],
     },
     {
-      name: 'Race winner',
-      intro: 'Scored on top of the Top 10 and Podium points.',
+      name: 'Rennsieger',
+      intro: 'Zählt zusätzlich zu den Punkten für Top 10 und Podium.',
       exclusive: false,
       rules: [
         {
           points: 25,
-          title: 'Winner correct',
-          description: 'Your P1 pick wins the race.',
+          title: 'Sieger richtig',
+          description: 'Dein Fahrer auf P1 gewinnt das Rennen.',
         },
       ],
     },
     {
       name: 'Extras',
-      intro: 'Each extra is scored on its own, independent of everything else.',
+      intro: 'Jedes Extra zählt für sich, unabhängig von allem anderen.',
       exclusive: false,
       rules: [
         {
           points: 12,
-          title: 'Polesitter',
-          description: 'You picked the driver who starts from pole position.',
+          title: 'Pole Position',
+          description: 'Du hast den Fahrer getippt, der von der Pole Position startet.',
         },
         {
           points: 10,
-          title: 'Fastest lap',
-          description: 'You picked the driver who sets the fastest lap of the race.',
+          title: 'Schnellste Runde',
+          description: 'Du hast den Fahrer mit der schnellsten Rennrunde getippt.',
         },
         {
           points: 4,
-          title: 'Bold prediction (Qualifying)',
-          description: 'Your bold prediction for qualifying comes true.',
+          title: 'Bold Prediction (Qualifying)',
+          description: 'Deine gewagte Vorhersage fürs Qualifying trifft ein.',
         },
         {
           points: 2,
-          title: 'Pit strategy',
+          title: 'Boxenstrategie',
           description:
-            'You picked a tyre strategy (sequence of compounds) that a driver actually used in the race.',
+            'Du hast eine Reifenstrategie (Reihenfolge der Mischungen) getippt, die ein Fahrer im Rennen wirklich gefahren ist.',
         },
         {
           points: 1,
           title: 'Driver of the Day',
-          description: 'You picked the fans’ Driver of the Day.',
+          description: 'Du hast den von den Fans gewählten Driver of the Day getippt.',
         },
       ],
     },
   ];
 
   readonly example: ExampleLine[] = [
-    { label: '8 of 10 drivers in the Top 10', points: 8, hit: true },
-    { label: 'Podium, any order', points: 15, hit: true },
-    { label: 'Winner correct', points: 25, hit: true },
-    { label: 'Polesitter correct', points: 12, hit: true },
-    { label: 'Fastest lap wrong', points: 0, hit: false },
+    { label: '8 von 10 Fahrern in den Top 10', points: 8, hit: true },
+    { label: 'Podium, falsche Reihenfolge', points: 15, hit: true },
+    { label: 'Sieger richtig', points: 25, hit: true },
+    { label: 'Pole Position richtig', points: 12, hit: true },
+    { label: 'Schnellste Runde falsch', points: 0, hit: false },
   ];
 
   get exampleTotal(): number {

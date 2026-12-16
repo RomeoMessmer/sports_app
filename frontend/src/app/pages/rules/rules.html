@@ -1,11 +1,11 @@
 <section class="rules">
   <header class="rules__header">
-    <p class="rules__eyebrow">How scoring works</p>
-    <h1>Rules</h1>
+    <p class="rules__eyebrow">So werden Punkte vergeben</p>
+    <h1>Regeln</h1>
     <p class="rules__lead">
-      Before each race you predict the Top 10, the polesitter, the fastest lap and a few extras.
-      After the race, your prediction is scored against the official result. The best possible
-      weekend is worth <strong>{{ maxPoints }} points</strong>.
+      Vor jedem Rennen tippst du die Top 10, die Pole Position, die schnellste Runde und ein paar
+      Extras. Nach dem Rennen wird dein Tipp mit dem offiziellen Ergebnis verglichen. Ein perfektes
+      Rennen bringt <strong>{{ maxPoints }} Punkte</strong>.
     </p>
   </header>
 
@@ -14,9 +14,9 @@
       <div class="group__head">
         <h2>{{ group.name }}</h2>
         @if (group.exclusive) {
-          <span class="group__tag">Best result counts</span>
+          <span class="group__tag">Nur das Beste zählt</span>
         } @else {
-          <span class="group__tag group__tag--stack">Stacks</span>
+          <span class="group__tag group__tag--stack">Zählt zusätzlich</span>
         }
       </div>
       <p class="group__intro">{{ group.intro }}</p>
@@ -26,7 +26,7 @@
           <li class="rule">
             <span class="rule__points" [class.rule__points--jackpot]="rule.points >= 1000">
               {{ rule.points }}
-              <small>{{ rule.points === 1 ? 'pt' : 'pts' }}</small>
+              <small>Pkt</small>
             </span>
             <div class="rule__text">
               <h3>{{ rule.title }}</h3>
@@ -39,10 +39,10 @@
   }
 
   <div class="example">
-    <h2>Example</h2>
+    <h2>Beispiel</h2>
     <p class="group__intro">
-      You get eight drivers of the Top 10 right, the right podium in the wrong order, the winner and
-      the polesitter, but miss the fastest lap.
+      Du hast acht Fahrer der Top 10 richtig, dazu das Podium in falscher Reihenfolge, den Sieger
+      und die Pole Position. Bei der schnellsten Runde liegst du daneben.
     </p>
     <table class="example__table">
       <tbody>
@@ -55,7 +55,7 @@
       </tbody>
       <tfoot>
         <tr>
-          <td>Total</td>
+          <td>Gesamt</td>
           <td class="num">{{ exampleTotal }}</td>
         </tr>
       </tfoot>

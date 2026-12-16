@@ -60,6 +60,15 @@ export class GroupDetailComponent {
     return races.find((r) => r.round === round) ?? races[races.length - 1];
   });
 
+  /** Eine Zeile pro Mitglied, auch ohne Tipp: So bleibt die Box bei jedem Rennen gleich hoch. */
+  readonly betRows = computed(() => {
+    const bets = this.raceBeingShown()?.bets ?? [];
+    return (this.group()?.users ?? []).map((user) => ({
+      userId: user.id,
+      bet: bets.find((bet) => bet.userId === user.id) ?? null,
+    }));
+  });
+
   readonly hasPrevious = computed(() => {
     const shown = this.raceBeingShown();
     return !!shown && this.finishedRaces().some((r) => r.round < shown.round);

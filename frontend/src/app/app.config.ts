@@ -1,5 +1,6 @@
 import {
   ApplicationConfig,
+  LOCALE_ID,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -14,11 +15,12 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from './services/auth-service';
 import { authInterceptor } from './services/auth-interceptor';
 
-// Für die deutschen Seiten: {{ datum | date: '…' : undefined : 'de' }}
+// Daten überall auf Deutsch, z. B. in der date-Pipe
 registerLocaleData(localeDe);
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: LOCALE_ID, useValue: 'de' },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),

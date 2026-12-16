@@ -31,3 +31,27 @@
     height: 80%;          // kein margin-top mehr
   }
 }
+
+// Handy: zwei Kacheln pro Reihe, vier nebeneinander laufen über den Rand
+@media (max-width: 600px) {
+  .home-container {
+    height: auto;
+    min-height: calc(100dvh - 100px);
+  }
+
+  .next-race-container {
+    flex: none;
+    height: auto;
+  }
+
+  .container {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    app-image-tile {
+      height: 180px;
+    }
+  }
+}

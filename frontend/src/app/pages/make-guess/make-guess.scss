@@ -42,14 +42,16 @@ $soft: #f6f6f4;
   display: grid;
   gap: 20px;
   align-items: start;
+  grid-template-columns: minmax(0, 1fr); // Inhalt darf die Karten nicht über den Rand schieben
 
   @media (min-width: 900px) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 .bet__side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -84,6 +86,7 @@ $soft: #f6f6f4;
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 
   &:first-of-type {
@@ -237,7 +240,8 @@ $soft: #f6f6f4;
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  width: min(1068px, calc(100% - 32px));
+  box-sizing: border-box;
+  width: min(1100px, calc(100% - 32px));
   z-index: 50;
   display: flex;
   align-items: center;
@@ -252,6 +256,15 @@ $soft: #f6f6f4;
   gap: 4px 16px;
   font-size: 0.9rem;
   color: $muted;
+
+  span {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    gap: 2px 10px;
+    font-size: 0.8rem;
+  }
 
   .done {
     color: #1d7a3e;
@@ -311,6 +324,14 @@ $tyre-colors: (
   justify-content: space-between;
   gap: 8px;
   margin-top: 12px;
+
+  @media (max-width: 480px) {
+    gap: 2px;
+
+    .tyre {
+      padding: 6px 0;
+    }
+  }
 }
 
 .tyre {

@@ -51,9 +51,9 @@ def get_group_data():
     group_id = request.args.get("group_id", type=int)
     group = db.session.get(Group, group_id) if group_id is not None else None
     if group is None:
-        return {"message": "Group not found"}, 404
+        return {"message": "Gruppe nicht gefunden"}, 404
     if not is_member(group, user_id):
-        return {"message": "User is not part of this group"}, 403
+        return {"message": "Du bist kein Mitglied dieser Gruppe"}, 403
 
     season = current_season()
     next_race = season.next_race if season else None
@@ -172,10 +172,10 @@ def create_group():
     name = (data.get("name") or "").strip().lower()
     password = (data.get("password") or "").strip()
     if not name:
-        return {"message": "Name is required"}, 400
+        return {"message": "Bitte gib einen Gruppennamen ein"}, 400
     group = create_new_group(name=name, password=password, user=user)
     if group is None:
-        return {"message": "Name already taken"}, 400
+        return {"message": "Der Gruppenname ist bereits vergeben"}, 400
     return {
         "id": group.id,
         "name": group.name,
@@ -191,25 +191,25 @@ def create_group():
 def join_group():
     user = db.session.get(User, int(get_jwt_identity()))
     if user is None:
-        return {"message": "User not found"}, 404
+        return {"message": "Benutzer nicht gefunden"}, 404
 
     data = request.get_json(silent=True) or {}
     try:
         group_id = int(data.get("groupId"))
     except (TypeError, ValueError):
-        return {"message": "Invalid group id"}, 400
+        return {"message": "Ungültige Gruppe"}, 400
 
     group = db.session.get(Group, group_id)
     if group is None:
-        return {"message": "Group not found"}, 404
+        return {"message": "Gruppe nicht gefunden"}, 404
 
     if user in group.users:
-        return {"message": "Already a member", "groupId": group.id}, 200
+        return {"message": "Du bist schon Mitglied", "groupId": group.id}, 200
 
     if group.password:
         password = (data.get("password") or "").strip()
         if not check_password_hash(group.password, password):
-            return {"message": "Password for group incorrect"}, 403
+            return {"message": "Das Gruppenpasswort ist falsch"}, 403
 
     group.users.append(user)
     standings = list(group.standings or [])
@@ -224,7 +224,7 @@ def join_group():
 
     group.standings = standings
     db.session.commit()
-    return {"message": "User successfully added", "groupId": group.id}, 201
+    return {"message": "Du bist der Gruppe beigetreten", "groupId": group.id}, 201
 
 
 @group_bp.get('/get_users_groups')
@@ -310,9 +310,9 @@ def post_guess():
     race = db.get_or_404(Race, race_id)
     group = db.get_or_404(Group, group_id)
     if not is_member(group, user_id):
-        return {"message": "User is not part of this group"}, 403
+        return {"message": "Du bist kein Mitglied dieser Gruppe"}, 403
     if race.finished:
-        return {"message": "Race already finished"}, 400
+        return {"message": "Das Rennen ist schon beendet"}, 400
 
     race_part = data.get("race")
     sprint_part = data.get("sprint") if race.is_sprint else None
@@ -498,7 +498,7 @@ def season_comparison(group_id):
 def get_statistics(group_id):
     group = db.get_or_404(Group, group_id)
     if not is_member(group, int(get_jwt_identity())):
-        abort(403, description="User is not part of this group")
+        abort(403, description="Du bist kein Mitglied dieser Gruppe")
     season = current_season()
     if season is None:
         abort(404, description="Keine laufende Saison")

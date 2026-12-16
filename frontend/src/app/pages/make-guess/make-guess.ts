@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import {
   CdkDrag,
   CdkDragDrop,
@@ -63,7 +64,7 @@ const MAX_STINTS = 6;
 
 @Component({
   selector: 'app-bet',
-  imports: [CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder],
+  imports: [CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder, DatePipe],
   templateUrl: './make-guess.html',
   styleUrl: './make-guess.scss',
 })
@@ -81,7 +82,7 @@ export class MakeGuess {
   private readonly errors = inject(ErrorService);
 
   readonly race = this.nextRaceService.race;
-  readonly raceName = computed(() => this.race()?.name ?? 'Loading...');
+  readonly raceName = computed(() => this.race()?.name ?? 'Lädt …');
 
   /** Tippschluss: Renn-Tipp bis zum Qualifying, Sprint-Tipp bis zum Sprint-Qualifying */
   readonly deadline = computed(() => {

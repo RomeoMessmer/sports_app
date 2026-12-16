@@ -1,12 +1,12 @@
 <section class="groups">
-  <h1 class="groups__title">Join a Group</h1>
+  <h1 class="groups__title">Gruppe beitreten</h1>
   <ul class="groups__list">
     @for (group of groups(); track group.id) {
       <li>
         <button type="button" class="group-card" (click)="selected.set(group)">
           <span class="group-card__name">{{ group.name }}</span>
           <span class="group-card__meta">
-            {{ group.members }} {{ group.members === 1 ? 'member' : 'members' }}
+            {{ group.members }} {{ group.members === 1 ? 'Mitglied' : 'Mitglieder' }}
             @if (group.password) {
               · 🔒
             }
@@ -15,7 +15,7 @@
         </button>
       </li>
     } @empty {
-      <li class="groups__state">There are no groups for you to join</li>
+      <li class="groups__state">Es gibt gerade keine Gruppe, der du beitreten kannst.</li>
     }
   </ul>
 </section>

@@ -23,7 +23,7 @@
           <span class="eyebrow">Nächstes Rennen</span>
           <h2>{{ race.name }}</h2>
           <p class="muted">
-            Tippschluss: {{ race.deadline | date: 'EEEE, d. MMMM, HH:mm' : undefined : 'de' }} Uhr
+            Tippschluss: {{ race.deadline | date: 'EEEE, d. MMMM, HH:mm' }}&nbsp;Uhr
           </p>
 
           <div class="my-bet">
@@ -111,7 +111,7 @@
       <!-- Unten, volle Breite: Tipps -->
       @if (raceBeingShown(); as last) {
         <section class="card last-card">
-          <div class="section-head">
+          <div class="section-head section-head--races">
             <h2>Tipps</h2>
             <div class="race-switch">
               <button
@@ -122,7 +122,7 @@
               >
                 ‹
               </button>
-              <span>{{ last.name }}</span>
+              <span class="race-switch__name" aria-live="polite">{{ last.name }}</span>
               <button
                 type="button"
                 aria-label="Nächstes Rennen"
@@ -136,8 +136,8 @@
 
           <ul class="bets">
             <li class="bets__row bets__row--head">
-              <span style="text-align: start">Name</span><span>Top 10</span><span>Pole</span
-              ><span>FL</span><span>Strategie</span><span>Pkt</span>
+              <span class="bets__name">Name</span><span>Top 10</span><span>Pole</span><span>FL</span
+              ><span>Strategie</span><span class="bets__points">Pkt</span>
             </li>
 
             <li class="bets__row bets__row--result">
@@ -153,22 +153,23 @@
               <span></span>
             </li>
 
-            @for (bet of last.bets; track bet.userId) {
-              <li class="bets__row" [class.is-me]="bet.userId === currentUserId()">
-                <span class="bets__name">{{ getUserById(bet.userId) }}</span>
-                <span class="bets__picks">
-                  @if (bet.picks; as picks) {
-                    @for (pick of picks; track $index) {
+            @for (row of betRows(); track row.userId) {
+              <li class="bets__row" [class.is-me]="row.userId === currentUserId()">
+                <span class="bets__name">{{ getUserById(row.userId) }}</span>
+                @if (row.bet; as bet) {
+                  <span class="bets__picks">
+                    @for (pick of bet.picks; track $index) {
                       <span class="tag" [class.tag--hit]="isHit(pick, $index)">{{ pick }}</span>
                     }
-                  } @else {
-                    <span class="muted small">kein Tipp</span>
-                  }
-                </span>
-                <span class="tag">{{ bet.pole }}</span>
-                <span class="tag">{{ bet.fastestLap }}</span>
-                <span class="tag">{{ bet.pitStrategy.join('-') || '–' }}</span>
-                <span class="bets__points">+{{ bet.points ?? 0 }}</span>
+                  </span>
+                  <span class="tag">{{ bet.pole }}</span>
+                  <span class="tag">{{ bet.fastestLap }}</span>
+                  <span class="tag">{{ bet.pitStrategy.join('-') || '–' }}</span>
+                  <span class="bets__points">+{{ bet.points ?? 0 }}</span>
+                } @else {
+                  <span class="bets__none">kein Tipp</span>
+                  <span class="bets__points">–</span>
+                }
               </li>
             }
           </ul>
@@ -177,5 +178,5 @@
     </div>
   </div>
 } @else if (groupResource.isLoading()) {
-  <p class="muted">Loading…</p>
+  <p class="muted">Lädt …</p>
 }

@@ -297,19 +297,33 @@ h2 {
   margin-bottom: 16px;
 }
 
+.section-head--races {
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .race-switch {
-  display: flex;
+  display: grid;
+  // Feste Breite für den Namen, damit die Pfeile beim Blättern stehen bleiben
+  grid-template-columns: 36px 13rem 36px;
   align-items: center;
   gap: 8px;
   font-size: 0.9rem;
   font-weight: 600;
 
+  @media (max-width: 480px) {
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+  }
+
   button {
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     border: 1px solid $border;
     border-radius: 50%;
     background: white;
+    color: inherit;
     cursor: pointer;
 
     &:disabled {
@@ -317,6 +331,13 @@ h2 {
       cursor: default;
     }
   }
+}
+
+.race-switch__name {
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .result-row {
@@ -383,25 +404,29 @@ h2 {
 }
 
 .bets {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    overflow-x: auto;
-    display: grid;
-    grid-template-columns: 90px max-content 52px 52px max-content 48px;
-    column-gap: 8px;
-  }
-  
-  .bets__row {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-    padding: 8px 6px;
-    border-radius: 8px;
-  }
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  display: grid;
+  // Die Top 10 nehmen den freien Platz ein, damit rechts keine Lücke bleibt
+  grid-template-columns: 90px minmax(max-content, 1fr) 54px 54px minmax(84px, max-content) 48px;
+  column-gap: 8px;
+}
+
+.bets__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 40px; // auch Zeilen ohne Tipp
+  padding: 8px 6px;
+  border-radius: 8px;
+}
 
 .bets__row--head {
+  min-height: 0;
   padding-top: 4px;
   padding-bottom: 4px;
   font-size: 0.72rem;
@@ -409,6 +434,10 @@ h2 {
   text-transform: uppercase;
   color: $muted;
   text-align: center;
+
+  .bets__name {
+    text-align: left;
+  }
 }
 
 .bets__name {
@@ -421,6 +450,16 @@ h2 {
 .bets__picks {
   display: flex;
   gap: 6px;
+
+  .tag {
+    flex: 1;
+  }
+}
+
+.bets__none {
+  grid-column: 2 / -2;
+  color: $muted;
+  font-size: 0.85rem;
 }
 
 .bets__points {

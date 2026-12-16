@@ -6,14 +6,14 @@
   (click)="onBackdropClick($event)"
 >
   <div class="content">
-    <img src="logout.svg" alt="Login" class="icon" />
+    <img src="logout.svg" alt="" class="icon" />
 
-    <h2 id="error-title">Are you sure you want to logout?</h2>
+    <h2 id="error-title">Möchtest du dich wirklich abmelden?</h2>
 
     <div class="actions">
-      <button type="button" class="primary" (click)="onAccept()" autofocus>Logout</button>
-      <button type="button" class="secondary" (click)="close()" autofocus>Close</button>
+      <button type="button" class="primary" (click)="onAccept()" autofocus>Abmelden</button>
+      <button type="button" class="secondary" (click)="close()" autofocus>Abbrechen</button>
     </div>
-    <button type="button" class="link" (click)="changePassword()">Change password</button>
+    <button type="button" class="link" (click)="changePassword()">Passwort ändern</button>
   </div>
 </dialog>

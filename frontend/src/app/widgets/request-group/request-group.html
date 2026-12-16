@@ -6,16 +6,16 @@
   (click)="onBackdropClick($event)"
 >
   <div class="content">
-    <img src="user-join.svg" alt="Login" class="icon" />
+    <img src="user-join.svg" alt="" class="icon" />
 
-    <h2 id="error-title">Do you want to join the group: {{ group_name() }}?</h2>
+    <h2 id="error-title">Möchtest du der Gruppe „{{ group_name() }}“ beitreten?</h2>
 
     <div class="actions">
       @if (has_password()) {
-        <input type="password" placeholder="Password" formControlName="password" />
+        <input type="password" placeholder="Passwort" formControlName="password" />
       }
-      <button type="button" class="primary" (click)="onAccept()" autofocus>Join</button>
-      <button type="button" class="secondary" (click)="close()" autofocus>Close</button>
+      <button type="button" class="primary" (click)="onAccept()" autofocus>Beitreten</button>
+      <button type="button" class="secondary" (click)="close()" autofocus>Abbrechen</button>
     </div>
   </div>
 </dialog>

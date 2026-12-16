@@ -25,7 +25,7 @@ export class NextRace {
   /** Start time as ISO string in UTC, e.g. "2026-10-25T19:00:00Z" */
   start = input.required<string>();
   /** Text above the countdown */
-  label = input<string>('Lights out in');
+  label = input<string>('Nächste Session in');
 
   private now = signal(Date.now());
 

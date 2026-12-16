@@ -9,14 +9,14 @@
 
   @if (!isHome() && nextRace.race(); as race) {
     @if (countdown(); as cd) {
-      <a routerLink="/" class="header-race" [attr.aria-label]="'Next race: ' + race.name">
+      <a routerLink="/" class="header-race" [attr.aria-label]="'Nächstes Rennen: ' + race.name">
         <span class="header-race__name">{{ race.name }}</span>
         @if (isLive()) {
           <span class="header-race__live">● Live</span>
         } @else {
           <span class="header-race__time" role="timer" aria-live="off">
             @if (cd.days > 0) {
-              {{ cd.days }}d
+              {{ cd.days }} {{ cd.days === 1 ? 'Tag' : 'Tage' }}
             }
             {{ pad(cd.hours) }}:{{ pad(cd.minutes) }}:{{ pad(cd.seconds) }}
           </span>
@@ -30,11 +30,11 @@
     }
     @if (auth.isLoggedIn()) {
       <a class="header__login" (click)="selected.set(true)">
-        <img src="logout.svg" alt="Login" class="login" />
+        <img src="logout.svg" alt="Abmelden" class="login" />
       </a>
     } @else {
       <a routerLink="/login" class="header__login">
-        <img src="user-icon.svg" alt="Logout" class="login" />
+        <img src="user-icon.svg" alt="Anmelden" class="login" />
       </a>
     }
   </div>

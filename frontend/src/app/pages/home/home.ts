@@ -13,7 +13,7 @@ interface Tile {
 }
 
 const RULES: Tile = {
-  title: 'Rules',
+  title: 'Regeln',
   link: '/rules',
   image: 'tiles/rules.svg',
 };
@@ -34,12 +34,12 @@ export class HomeComponent {
   readonly tiles = computed<Tile[]>(() =>
     this.auth.isLoggedIn()
       ? [
-          { title: 'My Groups', link: '/groups', image: 'tiles/groups.svg' },
-          { title: 'Join a Group', link: '/all_groups', image: 'tiles/join.svg' },
+          { title: 'Meine Gruppen', link: '/groups', image: 'tiles/groups.svg' },
+          { title: 'Gruppe beitreten', link: '/all_groups', image: 'tiles/join.svg' },
           RULES,
-          { title: 'Worldwide Standings', link: '/standings', image: 'tiles/standings.svg' },
+          { title: 'Weltweite Rangliste', link: '/standings', image: 'tiles/standings.svg' },
         ]
-      : [RULES, { title: 'Sign Up', link: '/login', image: 'tiles/sign-up.svg' }],
+      : [RULES, { title: 'Anmelden', link: '/login', image: 'tiles/sign-up.svg' }],
   );
 
   constructor() {
