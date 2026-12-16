@@ -24,6 +24,11 @@ from app.seasons import load_schedule, start_next_season, sync_drivers, utc_now_
 
 log = logging.getLogger(__name__)
 
+
+class ResultsIncomplete(Exception):
+    """Die offiziellen Ergebnisse sind noch nicht (vollständig) abrufbar."""
+
+
 CACHE_DIR = Path(__file__).resolve().parent.parent / "cache"
 CACHE_DIR.mkdir(exist_ok=True)
 fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
@@ -92,42 +97,75 @@ def check_for_results() -> list[str]:
         season = db.session.get(Season, race.season)
         try:
             result = fetch_result(season, race)
+        except ResultsIncomplete as reason:
+            db.session.rollback()
+            log.warning("%s Runde %s: %s – nächster Versuch beim nächsten Lauf", season.year, race.round, reason)
+            continue
         except Exception:
             # z. B. Daten noch nicht veröffentlicht oder F1-Login fehlgeschlagen:
             # Rennen bleibt offen, der nächste Lauf versucht es erneut
             db.session.rollback()
             log.exception("Ergebnis %s Runde %s nicht abrufbar", season.year, race.round)
             continue
-        if result is None:
-            continue
 
-        standings = dict(season.standings or {})  # neues Objekt, sonst erkennt SQLAlchemy die Änderung nicht
-        for driver, points in result["points"].items():
-            standings[driver] = standings.get(driver, 0) + points
-        season.standings = standings
-        race.result = result
-        race.finished = True
-        db.session.commit()
-
-        score_race(race)
+        save_result(season, race, result)
         done.append(f"{season.year} Runde {race.round}")
     return done
 
 
-def fetch_result(season: Season, race: Race) -> dict | None:
-    """Lädt alle Daten eines Wochenendes. Fahrer werden als Startnummer (String) gespeichert."""
-    session = load_session(season.year, race.round, "R", laps=True)
-    if session.results is None or session.results.empty:
-        return None
+def save_result(season: Season, race: Race, result: dict) -> None:
+    """Speichert ein Ergebnis, berechnet die WM-Tabelle neu und wertet die Tipps aus."""
+    race.result = result
+    race.finished = True
+    db.session.flush()
+    season.standings = season_standings(season)
+    db.session.commit()
+    score_race(race)
 
-    sync_drivers(session, season)
+
+def season_standings(season: Season) -> dict[str, float]:
+    """Echte WM-Tabelle, immer komplett aus den Ergebnissen berechnet, nie aufaddiert."""
+    standings = {}
+    for race in Race.query.filter_by(season=season.id, finished=True):
+        for driver, points in ((race.result or {}).get("points") or {}).items():
+            standings[driver] = standings.get(driver, 0) + points
+    return standings
+
+
+def reload_result(season: Season, race: Race) -> list[str]:
+    """
+    Lädt das Ergebnis eines ausgewerteten Rennens neu, z. B. nach einer nachträglichen Strafe.
+    Gibt die geänderten Felder zurück. Der Driver of the Day bleibt, den trägt der Admin ein.
+    """
+    old = race.result or {}
+    new = fetch_result(season, race, update_drivers=False)
+    if "dod" in old:
+        new["dod"] = old["dod"]
+    changed = [key for key in new if new[key] != old.get(key)]
+    if changed:
+        save_result(season, race, new)
+    return changed
+
+
+def fetch_result(season: Season, race: Race, update_drivers: bool = True) -> dict:
+    """
+    Lädt alle Daten eines Wochenendes. Fahrer werden als Startnummer (String) gespeichert.
+    ResultsIncomplete, solange etwas davon noch nicht offiziell ist.
+    """
+    session = load_session(season.year, race.round, "R", laps=True)
+    require_official(session, "Rennergebnis")
+    qualifying = load_session(season.year, race.round, "Q")
+    require_official(qualifying, "Qualifying")
+
+    if update_drivers:
+        sync_drivers(session, season)
     order = finishing_order(session)
     fastest_lap, pit_strategies = lap_data(session)
 
     result = {
         "top10": order[:10],
         "results": order,
-        "pole": winner(load_session(season.year, race.round, "Q")),
+        "pole": winner(qualifying),
         "fastest_lap": fastest_lap,  # None, wenn keine Rundenzeiten verfügbar sind
         "pit_strategies": pit_strategies,
         "points": points_by_driver(session),
@@ -135,17 +173,30 @@ def fetch_result(season: Season, race: Race) -> dict | None:
 
     if race.is_sprint:
         sprint = load_session(season.year, race.round, "S")
+        require_official(sprint, "Sprint")
         result["sprint_results"] = finishing_order(sprint)
-        result["sprint_pole"] = winner(load_session(season.year, race.round, "SQ"))
+        # Das Sprint-Qualifying gibt es nur aus den Zeitdaten. Ohne Runden (und die Meldungen
+        # über gestrichene Zeiten) kennt FastF1 keine Platzierung
+        result["sprint_pole"] = winner(load_session(season.year, race.round, "SQ", laps=True, messages=True))
         for driver, points in points_by_driver(sprint).items():
             result["points"][driver] = result["points"].get(driver, 0) + points
 
     return result
 
 
-def load_session(year: int, round_nr: int, kind: str, laps: bool = False) -> Session:
+def require_official(session: Session, name: str) -> None:
+    """
+    Direkt nach dem Rennen oder wenn der Ergebnisdienst (Ergast/Jolpica) nicht antwortet, liefert
+    FastF1 ohne Fehler eine vorläufige Reihenfolge ohne WM-Punkte. Nur der Dienst setzt DriverId.
+    """
+    results = session.results
+    if results is None or results.empty or not results["DriverId"].fillna("").ne("").any():
+        raise ResultsIncomplete(f"{name} noch nicht offiziell")
+
+
+def load_session(year: int, round_nr: int, kind: str, laps: bool = False, messages: bool = False) -> Session:
     session = fastf1.get_session(year, round_nr, kind)
-    session.load(laps=laps, telemetry=False, weather=False, messages=False)
+    session.load(laps=laps, telemetry=False, weather=False, messages=messages)
     return session
 
 
@@ -153,13 +204,15 @@ def finishing_order(session: Session) -> list[str]:
     return [str(n) for n in session.results.sort_values("Position")["DriverNumber"]]
 
 
-def winner(session: Session) -> str | None:
-    order = finishing_order(session)
-    return order[0] if order else None
+def winner(session: Session) -> str:
+    first = session.results[session.results["Position"] == 1]
+    if first.empty:
+        raise ResultsIncomplete(f"{session.name}: keine Platzierungen")
+    return str(first["DriverNumber"].iloc[0])
 
 
 def points_by_driver(session: Session) -> dict[str, float]:
-    points = session.results["Points"].fillna(0)
+    points = session.results["Points"].fillna(0)  # fehlt nur bei einzelnen Fahrern, siehe require_official
     return {str(n): float(p) for n, p in zip(session.results["DriverNumber"], points)}
 
 

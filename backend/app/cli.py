@@ -3,7 +3,7 @@ import click
 from app.auth.auth import set_password
 from app.models import db, Guess, Race, Season, User
 from app.scoring import score_race, rescore_season
-from app.results import run_updates
+from app.results import ResultsIncomplete, reload_result, run_updates
 
 
 def register_cli(app):
@@ -35,6 +35,26 @@ def register_cli(app):
     def update_results():
         done = run_updates()
         click.echo("Aktualisiert: " + (", ".join(done) if done else "nichts fällig"))
+
+    @app.cli.command("reload-results")
+    @click.argument("year", type=int)
+    @click.argument("rounds", type=int, nargs=-1)
+    def reload_results(year, rounds):
+        """Ergebnisse neu laden und auswerten: alle Rennen eines Jahres oder nur ROUNDS."""
+        season = Season.query.filter_by(year=year).first()
+        if season is None:
+            raise click.ClickException(f"Saison {year} gibt es nicht")
+        races = Race.query.filter_by(season=season.id, finished=True).order_by(Race.round)
+        for race in races.all():
+            if rounds and race.round not in rounds:
+                continue
+            try:
+                changed = reload_result(season, race)
+            except ResultsIncomplete as reason:
+                db.session.rollback()
+                click.echo(f"Runde {race.round}: nicht geändert, {reason}")
+                continue
+            click.echo(f"Runde {race.round}: " + (", ".join(changed) + " korrigiert" if changed else "unverändert"))
 
     @app.cli.command("rescore")
     @click.argument("year", type=int)

@@ -141,6 +141,7 @@ Schlüssel erzeugen: `python -c "import secrets; print(secrets.token_hex(32))"`
 
 ```bash
 flask --app app.app update-results   # fällige Rennen auswerten, neue Saison starten
+flask --app app.app reload-results 2026 20 21  # Ergebnisse neu laden, ohne Runden alle
 flask --app app.app rescore 2026     # alle Rennen einer Saison neu auswerten
 flask --app app.app make-admin NAME  # Nutzer zum Admin machen
 flask --app app.app set-password NAME  # Passwort neu setzen (wird abgefragt)
