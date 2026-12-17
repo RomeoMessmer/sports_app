@@ -1,6 +1,6 @@
 from datetime import timezone
 
-from flask import Blueprint
+from flask import Blueprint, current_app
 from flask_jwt_extended import jwt_required
 
 from app.database import db
@@ -39,3 +39,9 @@ def get_home_data():
     season = current_season()
     next_race = serialize_race(season.next_race if season else None)
     return {"next_race": next_race, "demo": is_demo()}
+
+
+@home_bp.get("/legal")
+def get_legal():
+    """Betreiber für Impressum und Datenschutzerklärung (LEGAL_* in .env)."""
+    return {**current_app.config["LEGAL"], "demo": is_demo()}

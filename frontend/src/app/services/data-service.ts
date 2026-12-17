@@ -24,6 +24,15 @@ export interface HomeData {
   demo: boolean; // öffentliche Demo: Anmeldung ohne Passwort, nur Tippen möglich
 }
 
+/** Betreiber der Seite. Leer, wenn auf dem Server nichts eingetragen ist */
+export interface Legal {
+  name: string;
+  address: string[];
+  email: string;
+  host: string;
+  demo: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DataService {
   private http = inject(HttpClient);
@@ -31,5 +40,9 @@ export class DataService {
 
   getHome(): Observable<HomeData> {
     return this.http.get<HomeData>(`${this.api}/`, { withCredentials: true });
+  }
+
+  getLegal(): Observable<Legal> {
+    return this.http.get<Legal>(`${this.api}/legal`);
   }
 }

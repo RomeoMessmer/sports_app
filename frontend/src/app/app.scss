@@ -1,0 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+// Auf kurzen Seiten bleibt der Footer trotzdem unten
+main {
+  flex: 1 0 auto;
+}

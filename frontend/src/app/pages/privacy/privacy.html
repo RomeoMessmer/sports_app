@@ -1,0 +1,104 @@
+<section class="legal">
+  <header class="legal__head"><h1>Datenschutz</h1></header>
+
+  <div class="card">
+    <h2>Verantwortlich</h2>
+    @if (legal.isLoading()) {
+      <p>Lädt …</p>
+    } @else if (legal.error()) {
+      <p>Die Angaben konnten nicht geladen werden. Bitte lade die Seite neu.</p>
+    } @else if (data()?.name) {
+      <address>
+        {{ data()!.name }}<br />
+        @for (line of data()!.address; track $index) {
+          {{ line }}<br />
+        }
+        E-Mail: <a [href]="'mailto:' + data()!.email">{{ data()!.email }}</a>
+      </address>
+    } @else {
+      <p>Für diese Installation sind noch keine Angaben eingetragen.</p>
+    }
+  </div>
+
+  <div class="card">
+    <h2>Beim Aufruf der Seite</h2>
+    <p>
+      Dein Browser überträgt technisch bedingt deine IP-Adresse und Angaben wie Browser und
+      aufgerufene Adresse. Ohne sie kann der Server die Seite nicht ausliefern.
+    </p>
+    <p>
+      Bei Anmeldung und Registrierung zählt der Server die Versuche pro IP-Adresse, damit niemand
+      Passwörter durchprobieren kann. Diese Zählung liegt nur im Arbeitsspeicher und verfällt nach
+      höchstens einer Stunde.
+      @if (data()?.demo) {
+        In die Protokolle der Anwendung werden keine IP-Adressen geschrieben.
+      }
+    </p>
+    <p>
+      Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist der sichere und
+      zuverlässige Betrieb der Seite.
+    </p>
+  </div>
+
+  @if (data()?.demo) {
+    <div class="card">
+      <h2>Demo</h2>
+      <p>
+        Du brauchst kein Konto und gibst keine persönlichen Daten an. Alle Besucher spielen mit
+        demselben erfundenen Spieler. Abgegebene Tipps sehen deshalb auch andere Besucher, und sie
+        werden stündlich gelöscht. Freie Texte werden nicht gespeichert.
+      </p>
+    </div>
+  } @else {
+    <div class="card">
+      <h2>Dein Konto</h2>
+      <p>
+        Gespeichert werden Benutzername, E-Mail-Adresse, dein Passwort als nicht umkehrbarer
+        Hashwert, deine Gruppen, Tipps und Punkte. Sie sind nötig, damit du mitspielen kannst (Art.
+        6 Abs. 1 lit. b DSGVO).
+      </p>
+      <p>
+        Deine Gruppe sieht deinen Benutzernamen, deine Punkte und nach dem Rennen deine Tipps. In
+        der weltweiten Rangliste sehen alle angemeldeten Spieler deinen Benutzernamen, deine Gruppen
+        und deine Punkte. Deine E-Mail-Adresse sehen andere Spieler nicht.
+      </p>
+      <p>
+        Die Daten bleiben gespeichert, bis du die Löschung verlangst oder das Tippspiel endet. Für
+        die Löschung genügt eine Nachricht an die Adresse oben.
+      </p>
+    </div>
+  }
+
+  <div class="card">
+    <h2>Speicher im Browser</h2>
+    <p>
+      Nach der Anmeldung legt die Seite einen Anmeldeschlüssel im Speicher deines Browsers ab (Local
+      Storage). Er hält dich angemeldet, ist höchstens einen Tag gültig und wird beim Abmelden
+      gelöscht. Das ist für die Anmeldung technisch nötig (§ 25 Abs. 2 Nr. 2 TDDDG).
+    </p>
+    <p>
+      Es gibt keine Cookies, keine Werbung und keine Auswertung deines Verhaltens. Die Seite lädt
+      nichts von anderen Anbietern.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Weitergabe</h2>
+    <p>
+      Die Seite läuft auf einem Server des folgenden Anbieters, der Daten im Auftrag des Betreibers
+      verarbeitet: {{ data()?.host || 'noch nicht eingetragen' }}. Sonst werden keine Daten
+      weitergegeben.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Deine Rechte</h2>
+    <p>
+      Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
+      Datenübertragbarkeit. Einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO kannst du aus Gründen
+      widersprechen, die sich aus deiner besonderen Situation ergeben. Eine Nachricht an die Adresse
+      oben genügt.
+    </p>
+    <p>Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+  </div>
+</section>

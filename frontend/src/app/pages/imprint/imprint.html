@@ -1,0 +1,33 @@
+<section class="legal">
+  <header class="legal__head"><h1>Impressum</h1></header>
+
+  <div class="card">
+    <h2>Betreiber und verantwortlich für den Inhalt</h2>
+    @if (legal.isLoading()) {
+      <p>Lädt …</p>
+    } @else if (legal.error()) {
+      <p>Die Angaben konnten nicht geladen werden. Bitte lade die Seite neu.</p>
+    } @else if (data()?.name) {
+      <address>
+        {{ data()!.name }}<br />
+        @for (line of data()!.address; track $index) {
+          {{ line }}<br />
+        }
+        E-Mail: <a [href]="'mailto:' + data()!.email">{{ data()!.email }}</a>
+      </address>
+    } @else {
+      <p>Für diese Installation sind noch keine Angaben eingetragen.</p>
+    }
+  </div>
+
+  <div class="card">
+    <h2>Keine Verbindung zur Formel 1</h2>
+    <p>
+      Diese Seite ist ein privates, nicht kommerzielles Fan-Projekt. Sie ist nicht offiziell und
+      steht in keiner Verbindung zu den Unternehmen der Formel 1, der FIA, den Teams oder den
+      Fahrern. F1, FORMULA 1 und verwandte Bezeichnungen sind Marken der Formula One Licensing B.V.
+      Alle weiteren Marken gehören ihren jeweiligen Inhabern.
+    </p>
+    <p>Es gibt keine Einsätze und keine Gewinne. Getippt wird nur um Punkte.</p>
+  </div>
+</section>

@@ -19,11 +19,19 @@ Ein F1-Account, Schlüssel oder echte Daten sind nicht nötig.
 ```bash
 git clone https://github.com/RomeoMessmer/sports_app.git
 cd sports_app/deploy
-cp .env.example .env      # DEMO_DOMAIN eintragen
+cp .env.example .env      # ausfüllen: Adresse der Demo, Impressum, Hosting-Anbieter
 docker compose up -d --build --wait
 ```
 
 Die Demo läuft dann unter `https://<DEMO_DOMAIN>` und startet auch nach einem Neustart des Servers wieder.
+
+## Vor dem Veröffentlichen
+
+- **Anmeldung am Server:** nur mit SSH-Schlüssel. Erst prüfen, dass sie damit klappt, dann `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/00-keys.conf` setzen und `ssh` neu laden.
+- **Firewall:** nur 22, 80 und 443 öffnen, am besten in der Firewall des Anbieters. Docker umgeht Regeln von `ufw`.
+- **Updates:** `sudo apt install unattended-upgrades` spielt Sicherheitsupdates des Systems ein. Die Container monatlich mit `docker compose build --pull && docker compose up -d --wait` erneuern.
+- **Auftragsverarbeitung:** mit dem Hosting-Anbieter einen AV-Vertrag abschließen, meist per Klick im Kundenkonto.
+- **Texte prüfen:** `/impressum` und `/datenschutz` auf der fertigen Seite lesen. Sie sind keine Rechtsberatung. Wer weitere Dienste einbaut oder Zugriffe protokolliert, muss die Datenschutzerklärung anpassen.
 
 ## Aktualisieren
 
@@ -45,7 +53,7 @@ Kommt keine Verbindung zustande, zeigt `docker compose logs web` meistens den Gr
 
 ## Auf dem eigenen Rechner ausprobieren
 
-`DEMO_DOMAIN=localhost` in `.env` eintragen und `https://localhost` öffnen. Der Browser warnt, weil das Zertifikat selbst erstellt ist.
+`DEMO_DOMAIN=localhost` und beliebige `LEGAL_`-Werte in `.env` eintragen und `https://localhost` öffnen. Der Browser warnt, weil das Zertifikat selbst erstellt ist.
 
 ## Die echte App
 

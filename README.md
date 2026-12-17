@@ -4,6 +4,8 @@
 
 Ein Tippspiel für die Formel 1, mit dem Freunde und Familie in eigenen Gruppen auf jedes Rennwochenende tippen. Die echten Ergebnisse holt das Backend automatisch und wertet alle Tipps aus. Am Saisonende wird zusätzlich jede selbst getippte WM-Tabelle mit der echten WM verglichen.
 
+Das Projekt ist inoffiziell und steht in keiner Verbindung zur Formel 1.
+
 Entstanden ist das Projekt aus unserer Tipprunde, die wir vorher per Chat geführt haben. Die alten Tipps der Saison 2026 sind importiert.
 
 ## Screenshots
@@ -126,6 +128,7 @@ Die App läuft dann unter http://localhost:4200. Anfragen an `/api` leitet der D
 | `FRONTEND_ORIGIN` | optional, erlaubter CORS-Origin (Standard `http://localhost:4200`) |
 | `DATABASE_URL` | optional, andere Datenbank als `app/instance/f1_game.db` |
 | `DEMO` | optional, `1` startet die öffentliche Demo mit erfundenen Daten, siehe unten |
+| `LEGAL_NAME`, `LEGAL_ADDRESS`, `LEGAL_EMAIL`, `LEGAL_HOST` | Betreiber und Hosting-Anbieter für Impressum und Datenschutzerklärung. Nötig, sobald die App öffentlich ist |
 | `TRUSTED_PROXIES` | optional, Anzahl der Reverse Proxys vor der App (Standard 0), siehe unten |
 | `RATELIMIT_STORAGE_URI` | optional, gemeinsamer Speicher für die Begrenzung bei mehreren Prozessen |
 | `FLASK_DEBUG` | optional, `1` aktiviert den Debug-Modus. Nie auf dem Server |
@@ -206,4 +209,4 @@ Die Tests decken die Punkteregeln, die Admin-Bewertung und die Tippabgabe ab (Um
 - Deployment mit HTTPS auf einem eigenen Server
 - Tests für das Frontend
 - Admin-Oberfläche für Ergebniskorrekturen
-- Konto löschen, Datenschutzerklärung
+- Konto selbst löschen

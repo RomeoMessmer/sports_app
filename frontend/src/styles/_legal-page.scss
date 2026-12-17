@@ -1,0 +1,48 @@
+@use 'surface' as *;
+
+// Impressum und Datenschutzerklärung
+.legal {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: grid;
+  gap: 20px;
+}
+
+.legal__head {
+  @include page-head;
+}
+
+.card {
+  @include surface;
+  padding: 20px 24px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+  }
+
+  p,
+  ul {
+    margin: 0 0 12px;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  ul {
+    padding-left: 20px;
+  }
+
+  a {
+    @include focus-ring;
+    color: $accent;
+  }
+}
+
+address {
+  font-style: normal;
+}

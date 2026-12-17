@@ -21,6 +21,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/rules/rules').then((m) => m.Rules),
   },
   {
+    path: 'impressum',
+    loadComponent: () => import('./pages/imprint/imprint').then((m) => m.Imprint),
+  },
+  {
+    path: 'datenschutz',
+    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+  },
+  {
     path: 'groups',
     loadComponent: () => import('./pages/groups/groups').then((m) => m.Groups),
   },

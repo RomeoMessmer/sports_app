@@ -1,10 +1,16 @@
 # Öffentliche Demo mit HTTPS. Anleitung: deploy/README.md
 name: tippspiel
 
+x-logging: &logging # alte Protokolle löschen, sonst läuft die Platte voll
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   web:
     build: ../frontend
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
@@ -20,10 +26,16 @@ services:
   demo:
     build: ../backend
     restart: unless-stopped
+    logging: *logging
     environment:
       DEMO: "1"
       TRUSTED_PROXIES: "1" # Caddy steht davor
       FRONTEND_ORIGIN: https://${DEMO_DOMAIN}
+      # Impressum und Datenschutzerklärung
+      LEGAL_NAME: ${LEGAL_NAME:?Bitte in deploy/.env eintragen}
+      LEGAL_ADDRESS: ${LEGAL_ADDRESS:?Bitte in deploy/.env eintragen}
+      LEGAL_EMAIL: ${LEGAL_EMAIL:?Bitte in deploy/.env eintragen}
+      LEGAL_HOST: ${LEGAL_HOST:?Bitte in deploy/.env eintragen}
     volumes:
       - demo-data:/srv/app/instance
     # Kein "ports": von außen nur über Caddy erreichbar

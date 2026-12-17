@@ -47,4 +47,12 @@ class Config:
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
     MAX_CONTENT_LENGTH = 64 * 1024  # Tipps und Logins sind viel kleiner
 
+    # Angaben für Impressum und Datenschutzerklärung. Nur in .env, damit keine Adresse auf GitHub landet
+    LEGAL = {
+        "name": os.getenv("LEGAL_NAME", "").strip(),
+        "address": [line.strip() for line in os.getenv("LEGAL_ADDRESS", "").split(",") if line.strip()],
+        "email": os.getenv("LEGAL_EMAIL", "").strip(),
+        "host": os.getenv("LEGAL_HOST", "").strip(),
+    }
+
     FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:4200")

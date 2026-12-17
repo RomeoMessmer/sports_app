@@ -1,3 +1,18 @@
+{
+	# Keine IP-Adressen in den Protokollen, so steht es in der Datenschutzerklärung
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+			}
+		}
+	}
+}
+
 {$DEMO_DOMAIN} {
 	encode zstd gzip
 
