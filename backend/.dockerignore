@@ -1,0 +1,9 @@
+# Nur das Nötigste ins Image: alles ausschließen, dann einzeln erlauben.
+# So landen Datenbanken, Backups und Geheimnisse nie darin, auch keine neuen Dateien
+*
+!requirements.txt
+!gunicorn.conf.py
+!start.sh
+!app/**/*.py
+!app/migrations/alembic.ini
+!app/migrations/script.py.mako

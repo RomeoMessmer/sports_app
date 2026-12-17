@@ -1,0 +1,42 @@
+{$DEMO_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# Nur eigene Skripte: Das Login-Token liegt im Browser und soll nicht auslesbar sein
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# Die Demo soll nicht in Suchmaschinen auftauchen
+		X-Robots-Tag noindex
+		-Server
+	}
+
+	# Wie der Dev-Server: /api entfernen und ans Backend weiterleiten
+	handle_path /api/* {
+		reverse_proxy demo:5000
+	}
+
+	root * /srv
+
+	# Dateien mit Prüfsumme im Namen ändern sich nie. Fehlt eine nach einem Update, kommt 404
+	# statt der Startseite, sonst würde der Browser die falsche Antwort ein Jahr lang behalten
+	@assets path *.js *.css *.svg *.ico
+	handle @assets {
+		@hashed {
+			path_regexp -[A-Z0-9]{8}\.(js|css)$
+			file
+		}
+		@other not path_regexp -[A-Z0-9]{8}\.(js|css)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header @other Cache-Control no-cache
+		file_server
+	}
+
+	# Alles andere sind Seiten der App
+	handle {
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

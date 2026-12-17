@@ -1,6 +1,7 @@
 import logging
 import os
 
+from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask
 from flask_cors import CORS
@@ -64,17 +65,25 @@ def load_user(_jwt_header, jwt_data):
         return None
     return user
 
-def start_scheduler(app):
+def start_scheduler(app, run_now=False):
+    """Stündlicher Abruf. run_now: auch die Einrichtung beim Start im Hintergrund erledigen."""
     # Der Debug-Reloader startet die App zweimal – nur im eigentlichen Prozess starten
     if app.debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         return
 
-    scheduler = BackgroundScheduler(timezone="UTC")
+    # Ein Thread: Einrichtung und Abruf laufen nie gleichzeitig
+    scheduler = BackgroundScheduler(timezone="UTC", executors={"default": ThreadPoolExecutor(1)})
 
     def job():
         with app.app_context():
             run_updates()
 
+    def first_run():
+        with app.app_context():
+            init_app()
+
+    if run_now:
+        scheduler.add_job(first_run, id="init")
     # stündlich um :05
     scheduler.add_job(job, "cron", minute=5, id="update-results", max_instances=1, coalesce=True)
     scheduler.start()

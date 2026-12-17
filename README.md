@@ -70,6 +70,7 @@ backend/
     load_data.py      # Import der alten Tipps aus dem Chat
     migrations/       # Alembic-Migrationen
   tests/              # pytest: Punkteauswertung, Statistik, Tippabgabe, Konten und Admin-API
+deploy/               # Demo auf einem Server: Docker Compose und Caddy
 frontend/
   src/app/
     core/             # Header
@@ -151,7 +152,7 @@ DEMO=1 python -m app.app
 - Die Demo nutzt immer `app/instance/demo.db`, auch wenn `DATABASE_URL` gesetzt ist, und eigene Login-Tokens. Echte Gruppen und Konten sind nicht erreichbar.
 - Besucher können nur Tipps abgeben. Passwort ändern, Gruppen erstellen und beitreten ist gesperrt, freie Texte werden nicht gespeichert.
 - Beim Start und danach stündlich (`update-results`) wird alles zurückgesetzt.
-- Auf einem Server läuft sie als eigener Prozess mit eigener Adresse neben der echten App. Vor dem ersten Start dort `DEMO=1 flask --app app.app db upgrade` und `DEMO=1 flask --app app.app update-results` ausführen.
+- Für einen Server gibt es eine fertige Einrichtung mit Docker und HTTPS: [deploy/README.md](deploy/README.md)
 
 ## CLI-Befehle
 

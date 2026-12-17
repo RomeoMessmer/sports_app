@@ -1,0 +1,33 @@
+# Öffentliche Demo mit HTTPS. Anleitung: deploy/README.md
+name: tippspiel
+
+services:
+  web:
+    build: ../frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?Bitte in deploy/.env eintragen}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # HTTPS-Zertifikate
+    depends_on:
+      demo:
+        condition: service_healthy
+
+  demo:
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      DEMO: "1"
+      TRUSTED_PROXIES: "1" # Caddy steht davor
+      FRONTEND_ORIGIN: https://${DEMO_DOMAIN}
+    volumes:
+      - demo-data:/srv/app/instance
+    # Kein "ports": von außen nur über Caddy erreichbar
+
+volumes:
+  caddy-data:
+  demo-data:
